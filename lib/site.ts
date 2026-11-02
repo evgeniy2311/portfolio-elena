@@ -1,6 +1,7 @@
 // Единое место для контактов, услуг и цен.
 // Пока ссылка или цена не подтверждены Еленой, поле остаётся null и сайт показывает честную заглушку.
 
+import { withBase } from "@/lib/media-path";
 import type { WorkImage } from "@/lib/works";
 
 /*
@@ -48,11 +49,9 @@ export type VideoClip = { label: string; poster: WorkImage; sources: { src: stri
 /** Ролики «видео из фото». Пока настоящих нет, список пуст и блок показывает постеры с «Ролики скоро». */
 export const videos: VideoClip[] = fixtures && qa.has("videos") ? fixtures.qaVideos : [];
 
-/** Блок «Обо мне». Фото и опыт Елена присылает сама; пока null, блок показывает монограмму и не пишет про опыт. */
-export const about = {
-  photo: null as { src: string; width: number; height: number } | null,
-  /** Одна фраза об опыте, только со слов Елены. */
-  experience: null as string | null,
+/** Блок «Обо мне». Портрет Елены прислал владелец 02.11.2026; адаптивные версии строит scripts/build-images.mjs. */
+export const about: { photo: WorkImage } = {
+  photo: { src: withBase("/works/elena/portrait.webp"), width: 883, height: 1103 },
 };
 
 /** Повод обращения: от него зависит готовое сообщение (copy.md «Готовые сообщения»). */
