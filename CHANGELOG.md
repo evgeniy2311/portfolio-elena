@@ -9,6 +9,7 @@
 #### Added
 
 - `docs/marketing/2026-11-02-ploshchadki-zakazov.md`: топ площадок (Kwork, FL.ru, Upwork, 99designs/Fiverr), условия выплат, на кого оформлять.
+- `docs/marketing/2026-11-02-profili-ploshchadok.md`: тексты профилей Kwork, FL.ru и Upwork, 4 пакета-кворка, шаблоны откликов.
 
 ### 2026-10-31 - Версия 3 сайта (ветка v3-redesign, не влита в main)
 
