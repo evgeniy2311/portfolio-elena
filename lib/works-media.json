@@ -1220,5 +1220,15 @@
         "height": 1280
       }
     ]
+  },
+  "shoes-illustration": {
+    "source": [],
+    "frames": [
+      {
+        "src": "/works/shoes-illustration/frame-01.webp",
+        "width": 768,
+        "height": 1152
+      }
+    ]
   }
 }

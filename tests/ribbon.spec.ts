@@ -140,15 +140,20 @@ test("мышью: курсор «рука», лента тянется даже 
   await page.mouse.up();
 });
 
-test("девять плиток, подпись читается на каждой, обувь — временная типографика", async ({ page }) => {
+test("девять плиток с кадрами, подпись читается на каждой, обувь — иллюстрация с честным alt", async ({ page }) => {
   await go(page, "/");
   const first = page.locator(`${track} [data-copy="0"] [data-tile]`);
   await expect(first).toHaveCount(9);
   expect(categories.map((tile) => tile.label)).toEqual(["Пальто", "Тренчи", "Куртки", "Дублёнки", "Ветровки", "Полупальто", "Блузки", "Лонгсливы", "Обувь"]);
   for (const label of await first.locator("figcaption").allInnerTexts()) expect(label.trim().length).toBeGreaterThan(2);
-  const shoe = page.locator(`${track} [data-copy="0"] [data-temp="shoe"]`);
-  await expect(shoe).toContainText("и обувь");
-  await expect(shoe).toContainText("Обувь");
+  // У каждой плитки настоящий кадр, типографической заглушки больше нет.
+  await expect(first.locator("img")).toHaveCount(9);
+  expect(categories.every((tile) => tile.image.src.length > 0)).toBe(true);
+  const shoe = first.filter({ hasText: "Обувь" });
+  await expect(shoe.locator("img")).toHaveAttribute("alt", "Серебряные кроссовки с оранжевыми шнурками");
+  expect(categories.find((tile) => tile.label === "Обувь")!.image.src).toMatch(/\/works\/shoes-illustration\/frame-01\.webp$/);
+  // В повторных копиях alt пустой: копии скрыты от чтения.
+  for (const alt of await page.locator(`${track} [data-copy]:not([data-copy="0"]) img`).evaluateAll((images) => images.map((image) => image.getAttribute("alt")))) expect(alt).toBe("");
   for (const copy of await page.locator(`${track} [data-copy]:not([data-copy="0"])`).evaluateAll((elements) => elements.map((element) => element.getAttribute("aria-hidden")))) expect(copy).toBe("true");
   await expect(page.locator("section[aria-labelledby=categories-title] h2")).toContainText("Верхняя одежда");
   // Плитки — figure без перехода: у архива нет фильтра по категории.

@@ -326,16 +326,14 @@ export function Ribbon({ tiles, heading, label }: Props) {
           {Array.from({ length: Math.max(1, copies) }, (_, copy) => (
             <ul className={styles.set} key={copy} data-copy={copy} aria-hidden={copy > 0 ? true : undefined}>
               {tiles.map((tile) => (
-                <li key={tile.label} className={tile.image ? styles.tile : `${styles.tile} ${styles.tileText}`} data-tile data-temp={tile.temp}>
+                <li key={tile.label} className={styles.tile} data-tile>
                   <figure>
-                    {tile.image ? (
-                      <Photo image={tile.image} alt="" sizes="(max-width: 767px) 200px, (max-width: 1023px) 240px, 300px" defer={!near} />
-                    ) : (
-                      // TEMP: типографическая плитка вместо кадра обуви, пока владелец не одобрит изображение.
-                      <span className={styles.tileWord} aria-hidden="true">
-                        и обувь
-                      </span>
-                    )}
+                    <Photo
+                      image={tile.image}
+                      alt={copy === 0 ? (tile.alt ?? "") : ""}
+                      sizes="(max-width: 767px) 200px, (max-width: 1023px) 240px, 300px"
+                      defer={!near}
+                    />
                     <figcaption className={styles.chip}>{tile.label}</figcaption>
                   </figure>
                 </li>
