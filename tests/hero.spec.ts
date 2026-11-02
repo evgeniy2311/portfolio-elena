@@ -224,6 +224,11 @@ test("«крупный план» на любом мониторе: у лево�
     // Стоит на левом крае стены и закрывает не больше её первой колонки с небольшим запасом.
     expect(callout.x, size).toBeLessThan(geometry.wall.x);
     expect(callout.x + callout.width, size).toBeLessThanOrEqual(geometry.columns[1].x + geometry.columns[1].width * 0.25);
+    // Широкие мониторы: текст в той же колонке, что и шапка, начинается вровень с логотипом.
+    if (width >= 1440) {
+      const logo = (await page.locator(".site-header .wordmark").boundingBox())!;
+      expect(Math.abs(geometry.text.x - logo.x), `${size}: текст не вровень с логотипом`).toBeLessThanOrEqual(2);
+    }
     anchors.push({ left: Math.round(callout.x - geometry.wall.x), bottom: Math.round(geometry.wall.y + geometry.wall.height - (callout.y + callout.height)) });
     // Стена доходит до низа первого экрана, колонки не длиннее стены (иначе нижнее затухание уходит за край и кадры обрываются).
     expect(Math.abs(geometry.wall.y + geometry.wall.height - (geometry.hero.y + geometry.hero.height)), size).toBeLessThanOrEqual(1);
