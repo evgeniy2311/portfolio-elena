@@ -1,245 +1,146 @@
 /*
- * 3. «Обо мне». Компьютер: сетка 5/7, изображение слева, текст справа. Телефон: изображение над текстом.
- * «Portrait Unveil»: изображение открывается снизу вверх (clip-path), строки H2 поднимаются в своих
- * масках, затем проявляется текст. Всё — по классу is-in от ScrollFx; без data-fx (без JS, reduced
- * motion) блок сразу в финальном виде.
+ * 3. «Обо мне». Телефон: заголовок, портрет, текст. С 1024 px: портрет слева (5 колонок, не шире
+ * 440 px: оригинал 883 px, при DPR 2 резкий), заголовок и текст справа (7 колонок).
+ * Портрет стоит ровно, радиус 4 px, без теней и поворотов.
  */
 
 .about {
   padding-block: var(--space-section);
-  /* Последняя строка блока — ссылка-стрелка с зоной касания 44 px: её запас под текстом входит в нижнее поле. */
-  padding-bottom: calc(var(--space-section) - 12px);
   background: var(--paper);
 }
 
 .grid {
   display: grid;
-  gap: var(--space-7);
+  gap: var(--space-6);
+  grid-template-areas:
+    "head"
+    "portrait"
+    "body";
 }
 
-/* ---------- Изображение ---------- */
-
-.portrait {
-  position: relative;
-  width: 100%;
-  max-height: 560px;
-  margin: 0;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--radius-small);
-  background: var(--surface);
+.head {
+  grid-area: head;
 }
 
-.portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.title {
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 1.5rem + 2.8vw, 4.25rem);
+  line-height: 1.02;
 }
+
+/* ---------- Портрет ---------- */
 
 .unveil {
+  grid-area: portrait;
   display: grid;
 }
 
-/* TEMP: отпечатки на столе, повороты −3 / 2 / −1°, перекрытие около 15 %. */
-.collage {
-  border: 1px solid var(--line);
+.portrait {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
 }
 
-.print {
-  position: absolute;
-  width: 50%;
-  aspect-ratio: 3 / 4;
+.portraitFrame {
+  display: block;
   overflow: hidden;
-  border: 6px solid var(--paper);
   border-radius: var(--radius-small);
   background: var(--surface);
-  box-shadow: 0 10px 30px rgb(28 23 20 / 0.12);
-  transform: rotate(var(--r));
 }
 
-.print:nth-child(1) {
-  top: 7%;
-  left: 7%;
+.portraitFrame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 883 / 1103;
+  object-fit: cover;
 }
 
-.print:nth-child(2) {
-  top: 18%;
-  right: 6%;
-}
-
-.print:nth-child(3) {
-  bottom: 5%;
-  left: 24%;
-  width: 46%;
-}
-
-.print img {
-  transition: transform 1400ms var(--ease-atelier);
+.portraitCaption {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 /* ---------- Текст ---------- */
 
-.text {
-  display: grid;
-  justify-items: start;
-  align-content: center;
-}
-
-.title {
-  max-width: 16ch;
-}
-
-.line {
-  display: inline-block;
-  overflow: clip;
-  vertical-align: top;
-  /* Запас под выносные элементы курсива внутри маски. */
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-
-.line > span {
-  display: inline-block;
-}
-
 .body {
+  grid-area: body;
   display: grid;
   justify-items: start;
-  margin-top: var(--space-stack);
-}
-
-.lead {
-  max-width: 52ch;
-}
-
-.experience {
-  max-width: 52ch;
-  margin-top: var(--space-3);
-  color: var(--muted);
-}
-
-.points {
-  display: grid;
-  gap: var(--space-5);
-  margin: var(--space-head) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* align-content: start — в ряду из двух пунктов короткий не растягивает строку заголовка (D15). */
-.points li {
-  display: grid;
   align-content: start;
-  gap: var(--space-2);
-  padding-top: var(--space-4);
+}
+
+/* Главный довод: крупнее основного текста, с винной линией слева. */
+.point {
+  max-width: 40ch;
+  padding-left: var(--space-5);
+  border-left: 2px solid var(--wine);
+  color: var(--ink);
+  font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.story {
+  margin-top: var(--space-5);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-5);
   border-top: 1px solid var(--line);
 }
 
-.points h3 {
+.facts > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.facts dt {
+  color: var(--wine);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.5rem, 1.9rem + 2.4vw, 4rem);
+  font-weight: 500;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.facts dd {
   margin: 0;
-  line-height: 1.3;
-}
-
-.points p {
-  max-width: 40ch;
+  max-width: 22ch;
   color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
-  margin-top: var(--space-head);
+.platforms {
+  margin-top: var(--space-5);
+  color: var(--muted);
+  font-size: 0.9375rem;
 }
 
-/* ---------- Slot Word ---------- */
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.next {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--ink);
 }
 
-/* Без движения: обычная полная фраза, прорезь не показывается. */
-.slotLine {
-  display: none;
-}
-
-.lead[data-slot="on"] .slotLine {
-  display: inline;
-}
-
-.lead[data-slot="on"] .slotFull {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.slot {
-  display: inline-grid;
-  overflow: clip;
-  vertical-align: bottom;
+.next p {
+  max-width: 44ch;
   color: var(--ink);
   font-weight: 500;
-}
-
-.slot > span {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-  transform: translateY(100%);
-  opacity: 0;
-  transition:
-    transform 500ms var(--ease-inout),
-    opacity 500ms var(--ease-inout);
-}
-
-.slot > span[data-state="active"] {
-  transform: none;
-  opacity: 1;
-}
-
-.slot > span[data-state="out"] {
-  transform: translateY(-100%);
-}
-
-.slotPause {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-top: var(--space-2);
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-small);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  transition: border-color var(--dur-1) var(--ease-atelier);
-}
-
-.slotPause:hover {
-  border-color: var(--ink);
-}
-
-.iconPause {
-  width: 10px;
-  height: 12px;
-  border-inline: 3px solid currentColor;
-}
-
-.iconPlay {
-  width: 0;
-  height: 0;
-  margin-left: 3px;
-  border-block: 6px solid transparent;
-  border-left: 10px solid currentColor;
 }
 
 /* ---------- Portrait Unveil (только с data-fx) ---------- */
@@ -250,17 +151,17 @@
   transition: none;
 }
 
-:global([data-fx="on"]) .unveil[data-reveal] .portrait {
+:global([data-fx="on"]) .unveil[data-reveal] .portraitFrame {
   clip-path: inset(100% 0 0 0);
   transition: clip-path var(--dur-5) var(--ease-atelier);
 }
 
 :global([data-fx="on"]) .unveil[data-reveal] img {
-  transform: scale(1.15);
+  transform: scale(1.12);
   transition: transform 1400ms var(--ease-atelier);
 }
 
-:global([data-fx="on"]) .unveil[data-reveal]:global(.is-in) .portrait {
+:global([data-fx="on"]) .unveil[data-reveal]:global(.is-in) .portraitFrame {
   clip-path: inset(0);
 }
 
@@ -268,27 +169,12 @@
   transform: none;
 }
 
-:global([data-fx="on"]) .title[data-reveal] {
-  opacity: 1;
-  transform: none;
-  transition: none;
-}
-
-:global([data-fx="on"]) .title[data-reveal] .line > span {
-  transform: translateY(105%);
-  transition: transform var(--dur-4) var(--ease-atelier) calc(var(--i) * 80ms);
-}
-
-:global([data-fx="on"]) .title[data-reveal]:global(.is-in) .line > span {
-  transform: none;
-}
-
 :global([data-fx="on"]) .body[data-reveal] {
   opacity: 0;
   transform: translateY(12px);
   transition:
-    opacity var(--dur-3) var(--ease-atelier) 420ms,
-    transform var(--dur-3) var(--ease-atelier) 420ms;
+    opacity var(--dur-3) var(--ease-atelier) 300ms,
+    transform var(--dur-3) var(--ease-atelier) 300ms;
 }
 
 :global([data-fx="on"]) .body[data-reveal]:global(.is-in) {
@@ -296,29 +182,34 @@
   transform: none;
 }
 
+/* ---------- Планшет ---------- */
+
 @media (min-width: 768px) {
-  .points {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-6);
+  .portrait {
+    max-width: 60%;
   }
 }
+
+/* ---------- Компьютер ---------- */
 
 @media (min-width: 1024px) {
   .grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "portrait head"
+      "portrait body";
+    column-gap: clamp(48px, 6vw, 112px);
+    row-gap: var(--space-6);
     align-items: start;
-    gap: clamp(48px, 6vw, 96px);
   }
 
-  /* 4:5 и не выше 560 px: ширина не больше 448 px. */
+  .unveil {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-5));
+  }
+
   .portrait {
-    width: min(100%, 448px);
-    justify-self: center;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slot > span {
-    transition: none;
+    max-width: 440px;
   }
 }

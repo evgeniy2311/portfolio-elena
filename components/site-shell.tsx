@@ -47,7 +47,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="shell site-footer-row">
         <span className="site-footer-name">Елена Бадьина</span>
-        <span>Визуал для карточек одежды и обуви: Ozon, Wildberries, Lamoda, сайты брендов</span>
+        <span>Fashion-визуал для карточек одежды и обуви: Ozon, Wildberries, Lamoda, сайты брендов</span>
       </div>
     </footer>
   );

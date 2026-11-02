@@ -267,7 +267,7 @@ test("подвал: noir, имя и строка о площадках с Lamoda
     await go(page, route);
     const footer = page.locator("footer.site-footer");
     await expect(footer).toContainText("Елена Бадьина");
-    await expect(footer).toContainText("Визуал для карточек одежды и обуви: Ozon, Wildberries, Lamoda, сайты брендов");
+    await expect(footer).toContainText("Fashion-визуал для карточек одежды и обуви: Ozon, Wildberries, Lamoda, сайты брендов");
     const colors = await footer.evaluate((element) => ({ bg: getComputedStyle(element).backgroundColor, text: getComputedStyle(element).color, name: getComputedStyle(element.querySelector(".site-footer-name")!).color }));
     expect(colors.bg).toBe("rgb(26, 24, 23)");
     expect(colors.text).toBe("rgb(185, 176, 166)");
