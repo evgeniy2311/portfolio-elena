@@ -275,4 +275,7 @@ test("одна основная кнопка и ссылка на архив", a
   // Строка «с кем работаю» коротко; площадки перечисляет только «Обо мне» (дизайн-QA D16).
   await expect(hero).toContainText("Работаю прежде всего с брендами одежды.");
   await expect(hero).not.toContainText("Lamoda");
+  // Позиционирование fashion: надзаголовок первого экрана и подпись логотипа, без длинного тире.
+  await expect(hero.locator(".eyebrow")).toHaveText("Елена Бадьина · fashion-визуал для карточек");
+  await expect(page.locator(".site-header small")).toHaveText("fashion-визуал для маркетплейсов");
 });
