@@ -8,7 +8,7 @@ export type CategoryTile = { label: string; image: WorkImage; alt?: string };
 
 export const categoriesCopy = {
   eyebrow: "С чем работаю",
-  sub: "Беру только одежду и обувь. В них я разбираюсь и знаю, с какого ракурса их показать.",
+  sub: "Только fashion. Самый сложный сегмент для визуала: лацканы, швы и пуговицы должны остаться на своих местах в каждом кадре.",
   label: "Категории вещей, лента",
 };
 

@@ -156,6 +156,10 @@ test("девять плиток с кадрами, подпись читаетс
   for (const alt of await page.locator(`${track} [data-copy]:not([data-copy="0"]) img`).evaluateAll((images) => images.map((image) => image.getAttribute("alt")))) expect(alt).toBe("");
   for (const copy of await page.locator(`${track} [data-copy]:not([data-copy="0"])`).evaluateAll((elements) => elements.map((element) => element.getAttribute("aria-hidden")))) expect(copy).toBe("true");
   await expect(page.locator("section[aria-labelledby=categories-title] h2")).toContainText("Верхняя одежда");
+  // Подзаголовок: позиционирование «только fashion», без длинного тире.
+  const sub = page.locator("section[aria-labelledby=categories-title] .lede");
+  await expect(sub).toHaveText("Только fashion. Самый сложный сегмент для визуала: лацканы, швы и пуговицы должны остаться на своих местах в каждом кадре.");
+  expect(await sub.innerText()).not.toContain("—");
   // Плитки — figure без перехода: у архива нет фильтра по категории.
   await expect(page.locator(`${track} a`)).toHaveCount(0);
 });
