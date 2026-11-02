@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### 2026-11-02 - Ресёрч площадок для заказов
+
+#### Added
+
+- `docs/marketing/2026-11-02-ploshchadki-zakazov.md`: топ площадок (Kwork, FL.ru, Upwork, 99designs/Fiverr), условия выплат, на кого оформлять.
+
 ### 2026-10-31 - Версия 3 сайта (ветка v3-redesign, не влита в main)
 
 #### Added
