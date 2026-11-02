@@ -1,6 +1,6 @@
 # Профили и пакеты услуг для площадок — черновик 2026-11-02
 
-Решение владельца (2026-11-02): российские площадки оформляем на Елену — она может открыть карту РФ на своё имя. Зарубежные — на Евгения (вьетнамский адрес и счёт).
+Решение владельца (2026-11-02): все площадки оформляем на Елену. Российские — самозанятость + карта РФ на её имя; зарубежные — её вьетнамская карта (счёт во вьетнамском банке на её имя).
 
 Всё в [квадратных скобках] Елена заполняет сама. Цены, сроки, число правок и стаж не выдумываем (правило проекта).
 
@@ -59,26 +59,26 @@
 
 ---
 
-## Upwork — профиль (на Евгения, работу делает Елена)
+## Upwork — профиль (на Елену)
 
-Важно: аккаунт ведёт владелец аккаунта. Честная формулировка — небольшая студия: «I work with a fashion designer» / в профиле агентства. Выдавать себя за другого человека нельзя.
+Проверка личности: загранпаспорт + подтверждение вьетнамского адреса (выписка её вьетнамского банка или договор аренды, не старше 6 месяцев; адрес в профиле должен совпадать). Выплата — Direct to Local Bank на её вьетнамский счёт: для этого нужны номер счёта и реквизиты банка, а не только номер карты. Переписку помогает вести ИИ-переводчик, отправляет Елена сама.
 
 **Title:** Apparel Product Images for Amazon & Shopify | AI Fashion Photoshoots
 
 **Overview (EN):**
-We design product images for clothing brands — Amazon listing images, A+ content and Shopify product pages.
+I design product images for clothing brands — Amazon listing images, A+ content and Shopify product pages.
 
-Clothing only. That is our specialty: fabric texture, fit, buttons and stitching must look exactly like the real item. AI tools often change garment details from one image to the next — we check every frame so your product looks identical in every image and matches what the customer receives.
+Clothing only. That is my specialty: fabric texture, fit, buttons and stitching must look exactly like the real item. AI tools often change garment details from one image to the next — I check every frame so your product looks identical in every image and matches what the customer receives.
 
-What we deliver:
+What I deliver:
 - main image + secondary listing images (benefits, details, size chart, care);
 - AI fashion photoshoots: your garment on a model, consistent across all shots;
 - infographics for marketplaces;
 - short product videos from photos.
 
-Our portfolio includes [__] apparel projects for Wildberries and Ozon — Russia's largest marketplaces. [Только реальные цифры.]
+My portfolio includes [__] apparel projects for Wildberries and Ozon — Russia's largest marketplaces. [Только реальные цифры.]
 
-**Перевод (RU):** Делаем изображения товаров для брендов одежды — для Amazon и Shopify. Только одежда: фактура, посадка, детали должны совпадать с реальной вещью. ИИ часто меняет детали от кадра к кадру — мы проверяем каждый кадр. Что делаем: главное фото и слайды листинга, ИИ-фотосессии на модели, инфографика, короткие видео из фото. В портфолио [__] проектов одежды для Wildberries и Ozon.
+**Перевод (RU):** Делаю изображения товаров для брендов одежды — для Amazon и Shopify. Только одежда: фактура, посадка, детали должны совпадать с реальной вещью. ИИ часто меняет детали от кадра к кадру — я проверяю каждый кадр. Что делаю: главное фото и слайды листинга, ИИ-фотосессии на модели, инфографика, короткие видео из фото. В моём портфолио [__] проектов одежды для Wildberries и Ozon.
 
 **Skills (теги):** Amazon Listing Images, Product Image Design, Amazon A+ Content, Infographic, AI Fashion Photography, Apparel Design, Photo Retouching, Shopify Product Images.
 
