@@ -190,17 +190,14 @@
   user-select: none;
 }
 
+/* Все кадры одинаково яркие и насыщенные: центральная плитка выделяется только размером и рамкой. */
 .ribbon[data-ribbon="on"] .tile {
   transform: scale(0.9);
-  filter: saturate(0.7);
-  transition:
-    transform var(--dur-3) var(--ease-atelier),
-    filter var(--dur-3) var(--ease-atelier);
+  transition: transform var(--dur-3) var(--ease-atelier);
 }
 
 .ribbon[data-ribbon="on"] .tile[data-center] {
   transform: scale(1.06);
-  filter: none;
 }
 
 .ribbon[data-ribbon="on"] .tile[data-center]::after {

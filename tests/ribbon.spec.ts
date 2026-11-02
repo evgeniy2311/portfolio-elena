@@ -77,8 +77,67 @@ test.describe("математика ленты", () => {
     expect(releaseVelocity([{ t: 0, x: 0 }, { t: 200, x: 10 }], 200)).toBe(0);
     expect(Math.abs(skewFor(5000))).toBe(5);
     expect(skewFor(Number.NaN)).toBe(0);
-    expect(IDLE_SPEED).toBe(-40);
   });
+
+  test("дрейф не медленнее двух прежних скоростей (−40 px/s в v3)", () => {
+    expect(IDLE_SPEED).toBeLessThanOrEqual(2 * -40);
+  });
+});
+
+test("все кадры яркие всегда: у боковых плиток нет фильтра, прозрачности и затемняющего слоя", async ({ page }) => {
+  await ready(page);
+  await expect(page.locator(`${track} [data-tile][data-center]`)).toHaveCount(1);
+  const looks = await page.locator(`${track} [data-tile]`).evaluateAll((tiles) =>
+    tiles.map((tile) => {
+      const layers = [tile, ...tile.querySelectorAll("figure, img")];
+      return {
+        center: tile.hasAttribute("data-center"),
+        filters: layers.map((layer) => getComputedStyle(layer).filter),
+        opacities: layers.map((layer) => getComputedStyle(layer).opacity),
+        overlays: [tile, ...tile.querySelectorAll("figure")].flatMap((layer) =>
+          ["::before", "::after"].map((pseudo) => getComputedStyle(layer, pseudo)).filter((style) => style.content !== "none" && style.content !== "normal").map((style) => style.backgroundColor),
+        ),
+      };
+    }),
+  );
+  expect(looks.length).toBeGreaterThan(9);
+  for (const look of looks) {
+    for (const filter of look.filters) expect(filter).toBe("none");
+    for (const opacity of look.opacities) expect(opacity).toBe("1");
+    // Рамка центральной плитки прозрачная внутри, у боковых плиток слоёв поверх кадра нет.
+    if (!look.center) expect(look.overlays).toEqual([]);
+    for (const background of look.overlays) expect(background).toBe("rgba(0, 0, 0, 0)");
+  }
+});
+
+test("мышью: курсор «рука», лента тянется даже после нажатия, отпущенного за её пределами", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Мышь");
+  await ready(page);
+  expect(await page.locator(viewport).evaluate((element) => getComputedStyle(element).cursor)).toBe("grab");
+  const box = (await page.locator(viewport).boundingBox())!;
+  const y = box.y + box.height / 2;
+  // Нажатие без перетаскивания, курсор ушёл с ленты и отпустил кнопку там: жест не должен зависнуть.
+  await page.mouse.move(box.x + 600, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 603, y);
+  await page.mouse.move(box.x + 603, box.y - 120, { steps: 3 });
+  await page.mouse.up();
+  // Курсор без нажатой кнопки проходит над лентой: она не «прилипает» к нему.
+  await page.mouse.move(box.x + 600, y);
+  await page.mouse.move(box.x + 520, y, { steps: 4 });
+  await expect(page.locator(root)).not.toHaveAttribute("data-dragging", "");
+  // Следующее перетаскивание работает 1:1.
+  await page.mouse.move(box.x + 600, y);
+  await expect.poll(() => travel(page, 300), { timeout: 8000 }).toBe(0);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 590, y, { steps: 2 });
+  await expect(page.locator(root)).toHaveAttribute("data-dragging", "");
+  expect(await page.locator(viewport).evaluate((element) => getComputedStyle(element).cursor)).toBe("grabbing");
+  const start = await shift(page);
+  await page.mouse.move(box.x + 390, y, { steps: 8 });
+  const dragged = unwrap((await shift(page)) - start, await copyWidth(page));
+  expect(Math.abs(dragged + 200)).toBeLessThan(3);
+  await page.mouse.up();
 });
 
 test("девять плиток, подпись читается на каждой, обувь — временная типографика", async ({ page }) => {
@@ -177,11 +236,11 @@ test("pointercancel завершает перетаскивание без ин�
   await expect(page.locator(root)).not.toHaveAttribute("data-dragging", "");
   await page.mouse.up();
   await page.mouse.move(box.x + box.width / 2, box.y - 200);
-  // Нет броска: скорость возвращается к спокойному дрейфу (≈ −40 px/s).
+  // Нет броска: скорость возвращается к спокойному дрейфу (IDLE_SPEED px/s, за 500 мс половина).
   await page.waitForTimeout(1500);
   const delta = await travel(page, 500);
   expect(delta).toBeLessThan(0);
-  expect(delta).toBeGreaterThan(-40);
+  expect(delta).toBeGreaterThan(IDLE_SPEED);
 });
 
 test("касание: горизонтальный жест двигает ленту, вертикальный прокручивает страницу", async ({ page, browserName }) => {

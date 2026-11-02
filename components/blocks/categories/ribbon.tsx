@@ -255,6 +255,10 @@ export function Ribbon({ tiles, heading, label }: Props) {
     element.addEventListener("pointermove", onPointerMove);
     element.addEventListener("pointerup", onPointerUp);
     element.addEventListener("pointercancel", onPointerCancel);
+    // Кнопку отпустили за пределами ленты до начала перетаскивания (захвата ещё нет): без этого жест
+    // зависал бы, и следующее нажатие на ленту уже ничего не тянуло. Повторный вызов finish безвреден.
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
     element.addEventListener("click", onClick, true);
     element.addEventListener("pointerenter", onEnter);
     element.addEventListener("pointerleave", onLeave);
@@ -278,6 +282,8 @@ export function Ribbon({ tiles, heading, label }: Props) {
       element.removeEventListener("pointermove", onPointerMove);
       element.removeEventListener("pointerup", onPointerUp);
       element.removeEventListener("pointercancel", onPointerCancel);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
       element.removeEventListener("click", onClick, true);
       element.removeEventListener("pointerenter", onEnter);
       element.removeEventListener("pointerleave", onLeave);
