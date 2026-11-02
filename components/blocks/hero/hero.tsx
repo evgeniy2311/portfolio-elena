@@ -26,19 +26,22 @@ export function Hero() {
         <p className={`small ${styles.who}`}>{heroCopy.who}</p>
       </div>
 
-      <HeroWall columns={heroWall} speeds={wallSpeeds} label={heroCopy.wallLabel} />
+      {/* Сцена: стена и «крупный план» в одной системе координат, поэтому плашка стоит у левого края стены на любом мониторе. */}
+      <div className={styles.stage}>
+        <HeroWall columns={heroWall} speeds={wallSpeeds} label={heroCopy.wallLabel} />
 
-      {/* «Крупный план»: статичная фигура, не ссылка. На телефоне скрыт; кадр 320 px грузится сразу, чтобы не висеть недогруженным. */}
-      <figure className={styles.callout} data-callout>
-        <div className={styles.calloutLens} style={{ "--zoom": heroCallout.zoom, "--focus": heroCallout.focus } as Vars}>
-          <Photo image={heroCallout.image} alt="Пуговицы бордового пальто крупно" sizes="300px" className={styles.calloutImage} eager />
-          <span className={styles.calloutGuide} aria-hidden="true" />
-        </div>
-        <figcaption className={styles.calloutCaption}>
-          <span className={styles.calloutLabel}>{heroCallout.label}</span>
-          <span className="small">{heroCallout.caption}</span>
-        </figcaption>
-      </figure>
+        {/* «Крупный план»: статичная фигура, не ссылка. На телефоне скрыт; кадр 320 px грузится сразу, чтобы не висеть недогруженным. */}
+        <figure className={styles.callout} data-callout>
+          <div className={styles.calloutLens} style={{ "--zoom": heroCallout.zoom, "--focus": heroCallout.focus } as Vars}>
+            <Photo image={heroCallout.image} alt="Пуговицы бордового пальто крупно" sizes="300px" className={styles.calloutImage} eager />
+            <span className={styles.calloutGuide} aria-hidden="true" />
+          </div>
+          <figcaption className={styles.calloutCaption}>
+            <span className={styles.calloutLabel}>{heroCallout.label}</span>
+            <span className="small">{heroCallout.caption}</span>
+          </figcaption>
+        </figure>
+      </div>
     </section>
   );
 }
