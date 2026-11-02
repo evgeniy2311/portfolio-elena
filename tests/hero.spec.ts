@@ -171,6 +171,94 @@ test("первый экран: стена и H1 видны; «крупный п�
   }
 });
 
+type Box = { x: number; y: number; width: number; height: number };
+
+function intersects(a: Box, b: Box, margin = 0) {
+  return a.x < b.x + b.width + margin && a.x + a.width + margin > b.x && a.y < b.y + b.height + margin && a.y + a.height + margin > b.y;
+}
+
+/** Геометрия первого экрана: герой, текст (объединение блоков), стена, колонки, «крупный план». */
+function heroGeometry(page: Page) {
+  return page.evaluate(() => {
+    const rect = (element: Element | null) => (element ? (element.getBoundingClientRect().toJSON() as DOMRect) : null);
+    const parts = Array.from(document.querySelectorAll("[data-hero-copy] > *")).map((element) => element.getBoundingClientRect());
+    const left = Math.min(...parts.map((part) => part.left));
+    const top = Math.min(...parts.map((part) => part.top));
+    const text = { x: left, y: top, width: Math.max(...parts.map((part) => part.right)) - left, height: Math.max(...parts.map((part) => part.bottom)) - top };
+    return {
+      hero: rect(document.querySelector("[data-first-screen]"))!,
+      header: rect(document.querySelector("header"))!,
+      text,
+      wall: rect(document.querySelector("[data-wall]"))!,
+      columns: Array.from(document.querySelectorAll("[data-wall] [data-column]")).map((column) => column.getBoundingClientRect().toJSON() as DOMRect),
+      callout: rect(document.querySelector("[data-callout]")),
+      calloutVisible: getComputedStyle(document.querySelector("[data-callout]")!).display !== "none",
+    };
+  });
+}
+
+// Мониторы от ноутбука до 2K и короткие окна: «крупный план» стоит в одном месте относительно стены.
+const desktopSizes = ["1024x768", "1280x720", "1280x800", "1440x700", "1440x900", "1680x1050", "1920x1080", "2560x1440"];
+
+test("«крупный план» на любом мониторе: у левого края стены, не на тексте, не обрезан; под первым экраном нет пустой полосы", async ({ page }, testInfo) => {
+  // Перебор размеров окна сам по себе не зависит от проекта: один прогон в desktop-1440, остальные проекты проверяет следующий тест.
+  test.skip(testInfo.project.name !== "desktop-1440", "Перебор мониторов идёт в одном проекте");
+  test.setTimeout(240_000);
+  const anchors: { left: number; bottom: number }[] = [];
+  for (const size of desktopSizes) {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    await go(page, "/");
+    await expect(page.locator("[data-callout]")).toBeVisible();
+    const geometry = await heroGeometry(page);
+    const callout = geometry.callout!;
+    // Не на тексте и кнопках: между ними не меньше 24 px.
+    expect(intersects(callout, geometry.text, 24), `${size}: «крупный план» на тексте`).toBe(false);
+    // Целиком внутри первого экрана и окна по ширине: ничего не срезано.
+    expect(callout.x, size).toBeGreaterThanOrEqual(geometry.hero.x);
+    expect(callout.x + callout.width, size).toBeLessThanOrEqual(Math.min(width, geometry.hero.x + geometry.hero.width));
+    expect(callout.y, size).toBeGreaterThanOrEqual(geometry.wall.y);
+    expect(callout.y + callout.height, size).toBeLessThanOrEqual(geometry.hero.y + geometry.hero.height);
+    // И виден в первом экране даже на коротком окне (1440 × 700, 1280 × 720).
+    expect(callout.y + callout.height, `${size}: «крупный план» ниже края окна`).toBeLessThanOrEqual(height);
+    // Стоит на левом крае стены и закрывает не больше её первой колонки с небольшим запасом.
+    expect(callout.x, size).toBeLessThan(geometry.wall.x);
+    expect(callout.x + callout.width, size).toBeLessThanOrEqual(geometry.columns[1].x + geometry.columns[1].width * 0.25);
+    // Широкие мониторы: текст в той же колонке, что и шапка, начинается вровень с логотипом.
+    if (width >= 1440) {
+      const logo = (await page.locator(".site-header .wordmark").boundingBox())!;
+      expect(Math.abs(geometry.text.x - logo.x), `${size}: текст не вровень с логотипом`).toBeLessThanOrEqual(2);
+    }
+    anchors.push({ left: Math.round(callout.x - geometry.wall.x), bottom: Math.round(geometry.wall.y + geometry.wall.height - (callout.y + callout.height)) });
+    // Стена доходит до низа первого экрана, колонки не длиннее стены (иначе нижнее затухание уходит за край и кадры обрываются).
+    expect(Math.abs(geometry.wall.y + geometry.wall.height - (geometry.hero.y + geometry.hero.height)), size).toBeLessThanOrEqual(1);
+    for (const column of geometry.columns) expect(column.height, `${size}: колонка длиннее стены`).toBeLessThanOrEqual(geometry.wall.height + 1);
+    // Нет пустой полосы: первый экран занимает окно под шапкой, а если он выше окна, то только ради текста.
+    const screen = height - geometry.header.height;
+    expect(geometry.hero.height, size).toBeGreaterThanOrEqual(screen - 1);
+    if (geometry.hero.height > screen + 1) {
+      expect(geometry.hero.y + geometry.hero.height - (geometry.text.y + geometry.text.height), `${size}: пустое место под текстом`).toBeLessThanOrEqual(66);
+    }
+  }
+  // Одно и то же место относительно стены на всех размерах.
+  expect(new Set(anchors.map((anchor) => anchor.left)).size, JSON.stringify(anchors)).toBe(1);
+  expect(new Set(anchors.map((anchor) => anchor.bottom)).size, JSON.stringify(anchors)).toBe(1);
+});
+
+test("первый экран на своей ширине: колонки не длиннее стены, под текстом нет пустой полосы", async ({ page }) => {
+  await go(page, "/");
+  const geometry = await heroGeometry(page);
+  for (const column of geometry.columns) expect(column.height).toBeLessThanOrEqual(geometry.wall.height + 1);
+  const viewport = page.viewportSize()!;
+  if (viewport.width < 1024) {
+    expect(geometry.calloutVisible).toBe(false);
+    // Телефон и планшет: под текстом только его нижний отступ.
+    expect(geometry.hero.y + geometry.hero.height - (geometry.text.y + geometry.text.height)).toBeLessThanOrEqual(49);
+    return;
+  }
+  expect(intersects(geometry.callout!, geometry.text, 24)).toBe(false);
+});
+
 test("на 375 × 812 первый экран показывает стену и заголовок", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await go(page, "/");
@@ -192,4 +280,7 @@ test("одна основная кнопка и ссылка на архив", a
   // Строка «с кем работаю» коротко; площадки перечисляет только «Обо мне» (дизайн-QA D16).
   await expect(hero).toContainText("Работаю прежде всего с брендами одежды.");
   await expect(hero).not.toContainText("Lamoda");
+  // Позиционирование fashion: надзаголовок первого экрана и подпись логотипа, без длинного тире.
+  await expect(hero.locator(".eyebrow")).toHaveText("Елена Бадьина · fashion-визуал для карточек");
+  await expect(page.locator(".site-header small")).toHaveText("fashion-визуал для маркетплейсов");
 });
