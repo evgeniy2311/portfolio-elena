@@ -555,7 +555,7 @@
   .stage .name { flex-direction:row; justify-content:space-between; align-items:flex-start; gap:0; font-variation-settings:var(--name-wdth-desktop); }
   .stage .nameL, .stage .nameR { font-size:calc((100cqw - 2 * var(--m)) * var(--fit-desktop)); }
 }
-@container caps (max-width: 352px) {
+@container caps (max-width: 328px) {
   .facts { flex-direction:column; }
   .facts li + li::before { content:none; }
 }
