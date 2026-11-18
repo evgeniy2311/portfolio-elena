@@ -60,11 +60,13 @@ export function mountFilm(options: FilmOptions) {
   const { track, stage, canvas, sets } = options;
   const smoothing = options.smoothing ?? 0.14;
   const focus = options.focus ?? { x: 0.5, y: 0.5 };
-  const context = canvas.getContext("2d", { alpha: false });
+  let context: CanvasRenderingContext2D | null = null;
+  try { context = canvas.getContext("2d", { alpha: false }); } catch { /* Canvas недоступен: используем обычный экран. */ }
   const reduced = window.matchMedia(REDUCED);
   if (!context || sets.length === 0) {
     stage.setAttribute("data-film-failed", "");
-    return { destroy() { stage.removeAttribute("data-film-failed"); } };
+    track.setAttribute("data-film-fallback", "");
+    return { destroy() { stage.removeAttribute("data-film-failed"); track.removeAttribute("data-film-fallback"); } };
   }
   const ctx = context;
 
@@ -91,9 +93,11 @@ export function mountFilm(options: FilmOptions) {
   let block = options.intro === false ? 1 : 9999;
   let introTimer = 0;
   let introStarted = false;
+  let firstFailed = false;
 
   const scratch = document.createElement("canvas");
-  const scratchCtx = scratch.getContext("2d", { alpha: false });
+  let scratchCtx: CanvasRenderingContext2D | null = null;
+  try { scratchCtx = scratch.getContext("2d", { alpha: false }); } catch { /* Рисуем без пиксельного вступления. */ }
 
   function chooseSet() {
     const need = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
@@ -179,7 +183,7 @@ export function mountFilm(options: FilmOptions) {
   }
 
   function setCaption() {
-    const caption = target <= 0.22 ? "1" : target >= 0.3 && target <= 0.58 ? "2" : target >= 0.66 ? "3" : "none";
+    const caption = target <= 0.25 ? "1" : target >= 0.26 && target <= 0.62 ? "2" : target >= 0.63 ? "3" : "none";
     if (track.dataset.caption !== caption) track.dataset.caption = caption;
   }
 
@@ -267,18 +271,20 @@ export function mountFilm(options: FilmOptions) {
         images[index] = image;
         ready[index] = true;
         loadedCount += 1;
-        if (index === 0) runIntro();
+        if (index === 0 || (firstFailed && !introStarted)) runIntro();
         else if (introStarted) draw();
         report();
       } else if (index === 0) {
         // Первый кадр не пришёл: возвращаем обычную картинку (см. film.module.css).
+        firstFailed = true;
         stage.setAttribute("data-film-failed", "");
+        if (loadedCount > 0 && !introStarted) runIntro();
       }
       pump();
     };
     image.onload = () => {
       // decode() заранее раскодирует кадр, чтобы первый показ не задерживал прокрутку.
-      image.decode().then(() => done(true), () => done(true));
+      image.decode().then(() => done(true), () => done(false));
     };
     image.onerror = () => done(false);
     image.src = frameUrl(current, index);

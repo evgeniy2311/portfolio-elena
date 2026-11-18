@@ -64,7 +64,7 @@ export function Film({ sets, lqip, length = 4, focus, intro, alt = "", className
       <div ref={stage} className={[styles.stage, stageClassName].filter(Boolean).join(" ")}>
         <div
           className={[styles.frame, frameClassName].filter(Boolean).join(" ")}
-          style={{ backgroundImage: `url("${lqip}")`, backgroundPosition: focus ? `${focus.x * 100}% ${focus.y * 100}%` : undefined }}
+          style={{ backgroundImage: lqip ? `url("${lqip}")` : undefined, backgroundPosition: focus ? `${focus.x * 100}% ${focus.y * 100}%` : undefined }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- кадры фильма лежат готовыми файлами, оптимизатор Next не нужен */}
           <img

@@ -110,7 +110,7 @@
 /* Имя: лежит под окном фильма сразу под шапкой, окно вырастает и закрывает пространство под ним. */
 .name {
   position: absolute;
-  top: var(--header-h);
+  top: calc(var(--header-h) + 16px);
   left: var(--m);
   right: var(--m);
   z-index: 1;
@@ -186,7 +186,7 @@
 .track:not([data-caption]) .rest,
 .track[data-caption="1"] .rest,
 .track[data-caption="2"] .cap2,
-.track[data-caption="3"] .cap3 { opacity:1; transition:opacity 900ms var(--ease); }
+.track[data-caption="3"] .cap3 { opacity:1; transition:opacity 900ms var(--ease) 160ms; }
 
 .label {
   margin: 0 0 8px;
@@ -375,10 +375,11 @@
     --fh: min(72svh, 760px);
     --fw: calc(var(--fh) * 0.75);
     /* Ширина боковой колонки: до рамки в её полном размере остаётся зазор 48 px. */
-    --col: min(400px, calc((100cqw - var(--fw)) / 2 - var(--m) - 48px));
+    --grid-gap: 16px;
+    --col: min(400px, calc((100cqw - 2 * var(--m) - 2 * var(--grid-gap)) / 3));
     --frame-top: 128px;
     /* Ширина подписей: до рамки в её полном размере остаётся зазор 24 px. */
-    --capw: calc((100cqw - var(--fw)) / 2 - var(--m) - 24px);
+    --capw: var(--col);
   }
 
   .header {
@@ -480,7 +481,7 @@
   .button {
     width: 100%;
     max-width: 100%;
-    white-space: normal;
+    white-space: nowrap;
     text-align: center;
     line-height: 1.2;
     align-self: stretch;
@@ -561,4 +562,18 @@
 }
 @media (min-width:1024px) and (max-height:700px) {
   .note { top:auto; bottom:48px; }
+}
+
+@media (min-width:1024px) and (max-width:1279px) { .button { padding-inline:8px; } }
+@media (min-width:1280px) { .stage { --grid-gap:24px; } }
+
+/* При недоступном canvas используем ту же обычную раскладку, что и при уменьшенном движении. */
+.track.track[data-film-fallback] { height:auto; }
+.track[data-film-fallback] .stage { position:relative; height:auto; min-height:100svh; --p:0; }
+.root:has(.track[data-film-fallback]) .cap { display:none; }
+.root:has(.track[data-film-fallback]) .fallback { display:grid; gap:48px; padding:64px var(--m); background:var(--bg); }
+.root:has(.track[data-film-fallback]) .fallback .capBig { font-size:32px; }
+@media (max-width:1023px) {
+ .track[data-film-fallback] .name { position:relative; inset:auto; order:-1; margin:16px var(--m) 0; }
+ .track[data-film-fallback] .frame.frame { flex:none; margin-top:16px; aspect-ratio:3 / 4; transform:none; will-change:auto; }
 }

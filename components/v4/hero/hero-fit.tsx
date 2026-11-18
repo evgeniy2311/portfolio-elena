@@ -5,14 +5,14 @@ import styles from "./hero.module.css";
 
 /*
  * Начальный масштаб окна фильма на телефоне и планшете:
- * s0 = 1 - (высота блока имени + GAP - OVERLAP) / высота окна, в пределах 0,6...0,9.
- * Зазор 24 px оставляет место между именем и окном. На коротких телефонах имя идёт в одну строку.
+ * s0 = 1 - (высота блока имени + GAP + 16 - OVERLAP) / высота окна, в пределах 0,2...0,9.
+ * Зазор 32 px сохраняет минимум 24 px с учётом округления при масштабировании между именем и окном. На коротких телефонах имя идёт в одну строку.
  * Размеры читаются только при загрузке и при смене размеров (ResizeObserver), не при прокрутке.
  * Результат пишется в CSS-переменную --s0 корня; без скрипта работает значение по умолчанию 0,78.
  */
-const MIN = 0.6;
+const MIN = 0.2;
 const MAX = 0.9;
-const GAP = 24;
+const GAP = 32;
 const OVERLAP = 0;
 
 export function HeroFit({ footer = false }: { footer?: boolean } = {}) {
@@ -47,7 +47,7 @@ export function HeroFit({ footer = false }: { footer?: boolean } = {}) {
       if (!root || !name || !frame) return;
       const windowHeight = frame.offsetHeight;
       if (windowHeight <= 0) return;
-      const s0 = 1 - (name.offsetHeight + GAP - OVERLAP) / windowHeight;
+      const s0 = 1 - (name.offsetHeight + GAP + 16 - OVERLAP) / windowHeight;
       root.style.setProperty("--s0", Math.min(MAX, Math.max(MIN, s0)).toFixed(4));
     }
 

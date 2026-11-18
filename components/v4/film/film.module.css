@@ -20,6 +20,7 @@
   position: relative;
   overflow: hidden;
   /* Крошечная копия первого кадра, растянутая без сглаживания: крупные «пиксели» до загрузки. */
+  background-color: var(--bg-2, transparent);
   background-size: cover;
   background-repeat: no-repeat;
   image-rendering: pixelated;
@@ -91,3 +92,6 @@
     min-height: 100svh;
   }
 }
+
+/* Неисправный постер не закрывает подложку сцены цветом старого сайта. */
+.poster:global([data-failed]) { visibility:hidden !important; background-color:transparent; }
