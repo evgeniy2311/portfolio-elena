@@ -110,18 +110,6 @@
   z-index: 0;
 }
 
-/* Подложка под текстом на телефоне: от 0 до 88 % цвета темы снизу вверх. Верхней нет: имя лежит на фоне, не на кадре. */
-.scrimBottom {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  height: 56%;
-  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 88%, transparent) 70%, transparent);
-  pointer-events: none;
-}
-
 /* Шапка */
 .header {
   position: absolute;
@@ -230,6 +218,20 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+/* Подложка под текстом на телефоне: растёт вместе с текстом (запас 96 px сверху), от 0 до 88 % цвета темы.
+   Верхней подложки нет: имя лежит на фоне, не на кадре. */
+.dock::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -96px;
+  right: calc(-1 * var(--m));
+  bottom: -16px;
+  left: calc(-1 * var(--m));
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 96px);
+  pointer-events: none;
 }
 
 .left {
@@ -416,7 +418,7 @@
     --frame-top: 96px;
   }
 
-  .scrimBottom {
+  .dock::before {
     display: none;
   }
 

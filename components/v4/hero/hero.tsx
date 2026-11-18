@@ -50,7 +50,6 @@ export function Hero({ theme, fontClassName }: Props) {
           <span className={styles.sr}>: fashion-визуал для&nbsp;карточек Wildberries и&nbsp;Ozon</span>
         </h1>
 
-        <div className={styles.scrimBottom} aria-hidden="true" />
 
         <div className={styles.dock}>
           <div className={styles.left}>
