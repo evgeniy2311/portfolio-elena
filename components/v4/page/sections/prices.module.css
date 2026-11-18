@@ -35,5 +35,5 @@
 .contact > p { margin:0; font-size:14px; color:var(--ink-2); }
 .footer { display:flex; flex-wrap:wrap; gap:24px; border-top:1px solid var(--line); padding-top:24px; font-size:14px; }
 .footer span:last-child { max-width:56ch; }
-@media (min-width:768px) { .facts { grid-template-columns:repeat(3,minmax(0,1fr)); } .contact > a { width:auto; min-height:56px; } }
+@media (min-width:768px) { .facts { grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr); gap:16px; } .contact > a { width:auto; min-height:56px; } }
 @media (min-width:1024px) { .section { padding-block:128px; } .packs,.steps { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; } .pack { border-top:0; padding:0 32px; border-left:1px solid var(--line); } .pack:first-child { padding-left:0; border:0; } .steps { gap:32px; } .offer { flex-direction:row; justify-content:space-between; align-items:center; } .offer p { max-width:56ch; } .about { grid-template-columns:4fr 1fr 6fr 1fr; } .about > :last-child { grid-column:3; } .faq { grid-template-columns:4fr 1fr 7fr; } .faq > :last-child { grid-column:3; } .faq summary { font-size:22px; } }

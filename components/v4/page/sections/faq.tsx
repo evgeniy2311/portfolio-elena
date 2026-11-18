@@ -1,3 +1,4 @@
+import { Reveal } from "../../ui/reveal";
 import { SectionHeader } from "../../ui/section-header";
 import styles from "./prices.module.css";
 const items = [
@@ -9,4 +10,4 @@ const items = [
 ["Сколько ждать?", "Срок назову сразу, как увижу вещь и задачу."],
 ["Сколько правок входит?", "Если деталь не совпала с оригиналом, переделываю. Об остальных правках договоримся до начала работы."],
 ["Можно поменять модель, цвет или фон?", "Да. Модель под вашу аудиторию, новый цвет вещи, город, интерьер или студия."] ];
-export function Faq() { return <section id="faq" className={`${styles.section} ${styles.alt}`}><div className={`${styles.inner} ${styles.faq}`}><SectionHeader label="ВОПРОСЫ" title="Что спрашивают перед заказом" /><div>{items.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true" /></summary><p>{answer}</p></details>)}</div></div></section>; }
+export function Faq() { return <section id="faq" className={`${styles.section} ${styles.alt}`}><Reveal><div className={`${styles.inner} ${styles.faq}`}><SectionHeader label="ВОПРОСЫ" title="Что спрашивают перед заказом" /><div>{items.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true" /></summary><p>{answer}</p></details>)}</div></div></Reveal></section>; }
