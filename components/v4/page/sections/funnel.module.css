@@ -12,16 +12,12 @@
 .caption { font-size:14px; min-height:2.6em; }
 @media (min-width:600px) { .grid { column-gap:16px; } }
 @media (min-width:1024px) {
- .track[data-enabled] { height:max(320svh, 2400px); }
- .track[data-enabled] .stage { position:sticky; top:0; height:100svh; display:flex; flex-direction:column; justify-content:center; padding:var(--header-h) var(--m) 0; }
  .stage { padding:96px var(--m) 32px; }
  .header > :first-child { grid-column:1 / 8; }
  .intro { grid-column:8 / 13; }
  .grid { width:100%; max-width:none; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; margin:32px 0 0; }
  .slot:first-child { grid-column:auto; }
  .placeholder { width:min(100%,34.5svh); }
- .track[data-enabled] .slot[data-filled="false"] .content { opacity:0; }
- .track[data-enabled] .slot[data-filled="false"] .caption { opacity:0; }
  .caption { transition:opacity 900ms var(--ease); }
 }
 @media (min-width:1024px) and (max-width:1279px) { .caption { font-size:12px; } }
@@ -29,3 +25,11 @@
 @media (min-width:1024px) and (max-height:700px) { .quote { display:none; } .grid { margin-top:16px; } }
 @media (prefers-reduced-motion:reduce) { .content,.caption { transition:none; } }
 @media (max-width:1023px) { .slot:first-child { width:100%; max-width:478px; justify-self:center; } }
+
+/* Геометрия известна до запуска скриптов; без поддержки scripting остаётся плоская сетка. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width:1024px) {
+ .track { height:max(320svh, 2400px); }
+ .stage { position:sticky; top:0; height:100svh; display:flex; flex-direction:column; justify-content:center; padding:var(--header-h) var(--m) 0; }
+ .track[data-enabled] .slot[data-filled="false"] .content { opacity:0; }
+ .track[data-enabled] .slot[data-filled="false"] .caption { opacity:0; }
+}
