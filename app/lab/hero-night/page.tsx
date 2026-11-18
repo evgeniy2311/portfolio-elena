@@ -1,0 +1,10 @@
+import type { Metadata } from "next";
+import { Hero } from "@/components/v4/hero/hero";
+import { heroFontClass } from "../fonts-v4";
+
+// Показ для выбора стиля: тёмная «Ночь». Не индексируется, как /lab/film.
+export const metadata: Metadata = { title: "Первый экран: Ночь", robots: { index: false, follow: false } };
+
+export default function Page() {
+  return <Hero theme="night" fontClassName={heroFontClass.night} />;
+}

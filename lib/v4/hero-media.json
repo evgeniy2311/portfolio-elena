@@ -1,0 +1,34 @@
+{
+  "journal": {
+    "count": 96,
+    "lqip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAYCAIAAAB4NzpmAAAD3UlEQVR42j2TS2uddRDG5/Zezy232jRNekmoUSkSQVGRoojiwl3xI7iuWz+AK0HUhRsFXbkW6qqbFqmLYkUqttpqT5O0SXM5zTknOee9v/8ZF6c6PLt5mGF+PIOPbl1XUzOF/8rUDOzqtev3H2x+cPH9TrtlYGZoqmZmAOqU2GNmZhEiJiJERKJrV3/69pvvng31i8+/MjMiIkRmYRYiEmFqdGZImERIBFmI2bn68g+XW74cb8dPtrY2u10mYWYmYhYmJmaKO9N+EAoSM006G937W9u7O/3hzvbmfr+/tbWNzEj0dCcxkwiRNKdmjw72SNUQAeD3X28Klu+unVg5t/zx7Lgtd8BdIGmaUwBDRDQgdbVEjajZBkRErKsq2//rs0vLS6cWlcIzZ2dWT/RxdJuIkHgiYKIqTxAwbE+L5yOi7/vvXWieWZm9cuPhl99f6Y+OnKrYABGJ6amQiFnUVcTihTESmxUCw3/WDzsRPX/mme2HO4hQp3sTOyIgIhISMmtdgQEisCfV8G5vd/de9+Ctl5bfefl0xPn6g93iaIeIABARAQARpciSIGpqXQJAGDUGezcW5md+vJn8sd491tp+7Tl3dsmfXThbASAgIAGYmVGZJmZqzoGBWdXbvIUS/b0V5Hm+P0we7maEOE7qCcP/k0SqWmYpsqi6fPiIwX75M5maPl4UdVGWjw9seDhV2CIgGkyyBQBA4vlllqo6YmF/PnFrv90Ziki73UnS/MnIojhunHob4CkOAAQg8oLQEIpkhABBq7X6+ov7+/0sSxqtVlYWVZ7NHUsk8AHAkBAJkQyAvCD0vKAqi7oqAWCwt9GO6nQ8akYhgDX8StW0ODAkQDQkQwAAAsQgbiKiqprBsPd4pg1kGSEwwbkF2utlWgxMJ1chGBkgVUUu4vthBAB1WfS2NyJBQOsPhkI21+Zev9KiDxPwapPplB4dKVjQ7BBSloyS4eNm7M1NdTzPW5kXIuv1RlV2oArqwKlOWEpn/mSZZ2WW5sk47W+oQqvpZZtjgKlO7MKAnCuKcQ/SoRqYmaqpmrg8K5NRVWRmWueDhdU3T69d/PmTr+tx+uFHn850WJN19jSKmwCgZs45VZNsPCQSRESzzom1zsIaGBR5Nh4dhY3puYUlovNAPHkrMFA151RYPPF8IkTMyiKtiryuqrm5qaqG9QddsFr8IIyafhgGQeCJB0iGIM4peyBBxJ4fxI2qyPM0Pf/C6mh0e3ll5eTiolPNsnzQP8iyoq4VkURENrvdIPDjRhzHMYsggud7r7zx6t5hcpjkh3fvBb4XBj4AgTo0dXWV59m/IOEb+raEJeAAAAAASUVORK5CYII=",
+    "sets": [
+      {
+        "dir": "/v4/hero-journal/m",
+        "width": 540,
+        "height": 730
+      },
+      {
+        "dir": "/v4/hero-journal/d",
+        "width": 816,
+        "height": 1104
+      }
+    ]
+  },
+  "night": {
+    "count": 96,
+    "lqip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAYCAIAAAB4NzpmAAAD3UlEQVR42j2TS2uddRDG5/Zezy232jRNekmoUSkSQVGRoojiwl3xI7iuWz+AK0HUhRsFXbkW6qqbFqmLYkUqttpqT5O0SXM5zTknOee9v/8ZF6c6PLt5mGF+PIOPbl1XUzOF/8rUDOzqtev3H2x+cPH9TrtlYGZoqmZmAOqU2GNmZhEiJiJERKJrV3/69pvvng31i8+/MjMiIkRmYRYiEmFqdGZImERIBFmI2bn68g+XW74cb8dPtrY2u10mYWYmYhYmJmaKO9N+EAoSM006G937W9u7O/3hzvbmfr+/tbWNzEj0dCcxkwiRNKdmjw72SNUQAeD3X28Klu+unVg5t/zx7Lgtd8BdIGmaUwBDRDQgdbVEjajZBkRErKsq2//rs0vLS6cWlcIzZ2dWT/RxdJuIkHgiYKIqTxAwbE+L5yOi7/vvXWieWZm9cuPhl99f6Y+OnKrYABGJ6amQiFnUVcTihTESmxUCw3/WDzsRPX/mme2HO4hQp3sTOyIgIhISMmtdgQEisCfV8G5vd/de9+Ctl5bfefl0xPn6g93iaIeIABARAQARpciSIGpqXQJAGDUGezcW5md+vJn8sd491tp+7Tl3dsmfXThbASAgIAGYmVGZJmZqzoGBWdXbvIUS/b0V5Hm+P0we7maEOE7qCcP/k0SqWmYpsqi6fPiIwX75M5maPl4UdVGWjw9seDhV2CIgGkyyBQBA4vlllqo6YmF/PnFrv90Ziki73UnS/MnIojhunHob4CkOAAQg8oLQEIpkhABBq7X6+ov7+/0sSxqtVlYWVZ7NHUsk8AHAkBAJkQyAvCD0vKAqi7oqAWCwt9GO6nQ8akYhgDX8StW0ODAkQDQkQwAAAsQgbiKiqprBsPd4pg1kGSEwwbkF2utlWgxMJ1chGBkgVUUu4vthBAB1WfS2NyJBQOsPhkI21+Zev9KiDxPwapPplB4dKVjQ7BBSloyS4eNm7M1NdTzPW5kXIuv1RlV2oArqwKlOWEpn/mSZZ2WW5sk47W+oQqvpZZtjgKlO7MKAnCuKcQ/SoRqYmaqpmrg8K5NRVWRmWueDhdU3T69d/PmTr+tx+uFHn850WJN19jSKmwCgZs45VZNsPCQSRESzzom1zsIaGBR5Nh4dhY3puYUlovNAPHkrMFA151RYPPF8IkTMyiKtiryuqrm5qaqG9QddsFr8IIyafhgGQeCJB0iGIM4peyBBxJ4fxI2qyPM0Pf/C6mh0e3ll5eTiolPNsnzQP8iyoq4VkURENrvdIPDjRhzHMYsggud7r7zx6t5hcpjkh3fvBb4XBj4AgTo0dXWV59m/IOEb+raEJeAAAAAASUVORK5CYII=",
+    "sets": [
+      {
+        "dir": "/v4/hero-night/m",
+        "width": 540,
+        "height": 730
+      },
+      {
+        "dir": "/v4/hero-night/d",
+        "width": 816,
+        "height": 1104
+      }
+    ]
+  }
+}
