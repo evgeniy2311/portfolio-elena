@@ -9,7 +9,7 @@ const mono = IBM_Plex_Mono({ subsets: ["cyrillic", "latin"], weight: ["400", "50
 // Имя «Журнала»: тонкая антиква, только нормальное начертание (курсива на странице нет).
 const nameJournal = Noto_Serif_Display({ subsets: ["cyrillic", "latin"], weight: ["300"], style: ["normal"], variable: "--font-v4-name-journal", display: "swap" });
 // Имя «Ночи»: переменный шрифт с осью ширины wdth (значение задаёт CSS через font-variation-settings).
-const nameNight = Science_Gothic({ subsets: ["cyrillic", "latin"], weight: "variable", style: ["normal"], axes: ["wdth"], variable: "--font-v4-name-night", display: "swap" });
+const nameNight = Science_Gothic({ subsets: ["cyrillic", "latin"], weight: "variable", style: ["normal"], axes: ["wdth"], adjustFontFallback: false, variable: "--font-v4-name-night", display: "swap" });
 
 /** Классы с переменными шрифтов для корня первого экрана выбранной темы. */
 export const heroFontClass = {
