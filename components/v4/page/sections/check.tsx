@@ -1,2 +1,7 @@
-import styles from "../site.module.css";
-export function Check() { return <section id="check" className={} />; }
+import type { CSSProperties } from 'react';
+import { Photo } from '@/components/ui/photo';
+import { Label } from '@/components/v4/ui/label';
+import { SectionHeader } from '@/components/v4/ui/section-header';
+import { checkImages, cropPosition, details } from '../data/showcase';
+import styles from './check.module.css';
+export function Check() { return <section id="check" className={styles.section}><div className={styles.inner}><SectionHeader label="СВЕРКА ДЕТАЛЕЙ" title="Каждый кадр сверяю с вашей вещью по деталям" intro="Нейросеть любит дорисовать лишнюю пуговицу или укоротить рукав. Поэтому каждый кадр я сверяю с вашим фото по списку деталей. Если что-то не совпало, переделываю." /><div className={styles.layout}><div className={styles.pair}>{checkImages.map((image,i) => <div key={image.src}><Label>{i ? 'МОЙ КАДР' : 'ВАШЕ ФОТО'}</Label><div className={styles.photo}><Photo image={image} alt={i ? 'Мой кадр: та же дублёнка на модели на улице' : 'Фото клиента: длинная дублёнка с мехом на модели в студии'} sizes="(max-width: 1023px) 48vw, 24vw" /></div></div>)}</div><div>{details.map(detail => <div className={styles.row} key={detail.title}><div className={styles.crops}>{checkImages.map((image,i) => { const {x,y} = cropPosition(detail.points[i][0], detail.points[i][1], 4, image.height / image.width); return <div className={styles.crop} key={image.src} style={{'--x': `${x}%`, '--y': `${y}%`} as CSSProperties}><Photo image={image} alt="" sizes="384px" className={styles.cropImage} /></div>; })}</div><div><h3>{detail.title}</h3><p>{detail.text}</p></div></div>)}</div></div></div></section>; }

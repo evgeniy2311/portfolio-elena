@@ -1,0 +1,11 @@
+.root { margin-top:96px; min-width:0; }
+.top { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.top h3 { margin:0; font:500 32px var(--font-v4-ui),sans-serif; }
+.controls { display:none; gap:8px; }
+.controls button { width:44px; height:44px; background:transparent; color:var(--ink); border:1px solid var(--line); cursor:pointer; font-size:22px; }
+.strip { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; max-width:100%; }
+.item { flex:0 0 195px; height:260px; scroll-snap-align:start; overflow:hidden; }
+.item img { width:100%; height:100%; object-fit:cover; }
+.all { display:inline-block; margin-top:24px; color:var(--ink); }
+@media (min-width:1024px) { .controls { display:flex; } .item { flex-basis:270px; height:360px; } }
+.controls button:focus-visible, .strip:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
