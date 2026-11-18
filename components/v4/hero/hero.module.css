@@ -55,7 +55,7 @@
   margin: 0;
   z-index: 2;
   transform-origin: 50% 100%;
-  transform: scale(calc(var(--s0, 0.78) + (1 - var(--s0, 0.78)) * clamp(0, var(--p, 0) / 0.25, 1)));
+  transform: scale(calc(var(--s0, 0.78) + (1 - var(--s0, 0.78)) * clamp(0, (var(--p, 0) - 0.04) / 0.21, 1)));
   will-change: transform;
 }
 
@@ -137,18 +137,18 @@
 }
 
 .nameL {
-  font-size: calc((100cqw - 2 * var(--m)) * var(--fit-line-1) * var(--name-k, 1));
+  font-size: calc((100cqw - 2 * var(--m)) * var(--fit-line-1));
 }
 
 .nameR {
-  font-size: calc((100cqw - 2 * var(--m)) * var(--fit-line-2) * var(--name-k, 1));
+  font-size: calc((100cqw - 2 * var(--m)) * var(--fit-line-2));
 }
 
-/* Имя раздвигается до 0,25; на телефоне исчезает раньше, до 0,10. */
+/* Имя раздвигается до 0,25; на телефоне исчезает к 0,04. */
 .nameL,
 .nameR {
   --k: clamp(0, var(--p, 0) / 0.25, 1);
-  opacity: calc(1 - clamp(0, var(--p, 0) / 0.1, 1));
+  opacity: calc(1 - clamp(0, var(--p, 0) / 0.04, 1));
 }
 
 .nameL {
@@ -172,6 +172,7 @@
 
 .left {
   display: grid;
+  container: caps / inline-size;
 }
 
 .block {
@@ -180,28 +181,12 @@
   min-width: 0;
 }
 
-/* Плато видимости: a..b доли прокрутки, края 0,03; в любой точке виден ровно один блок или пауза. */
-.rest,
-.cap {
-  --f: 0.03;
-  opacity: calc(clamp(0, (var(--p, 0) - var(--a)) / var(--f), 1) * clamp(0, (var(--b) - var(--p, 0)) / var(--f), 1));
-  pointer-events: none;
-}
-
-.rest {
-  --a: -1;
-  --b: 0.22;
-}
-
-.cap2 {
-  --a: 0.3;
-  --b: 0.58;
-}
-
-.cap3 {
-  --a: 0.66;
-  --b: 2;
-}
+/* Активная подпись выбирается состоянием; переход завершается даже после остановки прокрутки. */
+.rest, .cap { opacity:0; pointer-events:none; transition:opacity 160ms var(--ease); }
+.track:not([data-caption]) .rest,
+.track[data-caption="1"] .rest,
+.track[data-caption="2"] .cap2,
+.track[data-caption="3"] .cap3 { opacity:1; transition:opacity 900ms var(--ease); }
 
 .label {
   margin: 0 0 8px;
@@ -493,8 +478,12 @@
   }
 
   .button {
-    width: auto;
-    align-self: flex-start;
+    width: 100%;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+    align-self: stretch;
   }
 
   .label {
@@ -559,4 +548,17 @@
   .fallback .capBig {
     font-size: 32px;
   }
+}
+
+/* Узкое короткое окно: имя в одну строку, как на планшете. */
+@media (max-width:599px) and (max-height:699px) {
+  .stage .name { flex-direction:row; justify-content:space-between; align-items:flex-start; gap:0; font-variation-settings:var(--name-wdth-desktop); }
+  .stage .nameL, .stage .nameR { font-size:calc((100cqw - 2 * var(--m)) * var(--fit-desktop)); }
+}
+@container caps (max-width: 352px) {
+  .facts { flex-direction:column; }
+  .facts li + li::before { content:none; }
+}
+@media (min-width:1024px) and (max-height:700px) {
+  .note { top:auto; bottom:48px; }
 }

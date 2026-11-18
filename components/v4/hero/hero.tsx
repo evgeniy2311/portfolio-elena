@@ -2,11 +2,20 @@ import { Film } from "@/components/v4/film/film";
 import { ContactLink } from "@/components/ui/contact-link";
 import media from "@/lib/v4/hero-media.json";
 import { withBase } from "@/lib/media-path";
+import { telegramHref, type ContactIntent } from "@/lib/site";
+import type { ReactNode } from "react";
 import { HeroFit } from "./hero-fit";
 import styles from "./hero.module.css";
 import themeStyles from "../theme/theme.module.css";
 
 export type HeroTheme = "journal" | "night";
+
+
+function HeroContact({ embedded, theme, intent, className, children }: { embedded: boolean; theme: HeroTheme; intent: ContactIntent; className: string; children: ReactNode }) {
+  if (embedded) return <ContactLink intent={intent} className={className} arrow={false}>{children}</ContactLink>;
+  const href = telegramHref(intent);
+  return <a className={className} href={href ?? withBase(`/lab/v4-${theme}#contact`)} {...(href ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children}</a>;
+}
 
 type Props = {
   theme: HeroTheme;
@@ -39,13 +48,13 @@ export function Hero({ theme, fontClassName, embedded = false }: Props) {
         {!embedded && <header className={styles.header}>
           <span className={styles.wordmark}>Елена Бадьина</span>
           <nav className={styles.nav} aria-label="Основная">
-            <a href="#works">Работы</a>
-            <a href="#services">Услуги и&nbsp;цены</a>
-            <a href="#faq">Вопросы</a>
+            <a href={embedded ? "#works" : withBase(`/lab/v4-${theme}#works`)}>Работы</a>
+            <a href={embedded ? "#prices" : withBase(`/lab/v4-${theme}#prices`)}>Услуги и&nbsp;цены</a>
+            <a href={embedded ? "#faq" : withBase(`/lab/v4-${theme}#faq`)}>Вопросы</a>
           </nav>
-          <ContactLink intent="project" className={styles.headerButton} arrow={false}>
+          <HeroContact embedded={embedded} theme={theme} intent="project" className={styles.headerButton}>
             Написать
-          </ContactLink>
+          </HeroContact>
         </header>}
 
         <h1 className={styles.name}>
@@ -84,9 +93,9 @@ export function Hero({ theme, fontClassName, embedded = false }: Props) {
           </div>
 
           <div className={styles.right}>
-            <ContactLink intent="trial" className={styles.button} arrow={false}>
+            <HeroContact embedded={embedded} theme={theme} intent="trial" className={styles.button}>
               Получить 2&nbsp;кадра бесплатно
-            </ContactLink>
+            </HeroContact>
             <p className={styles.small}>Пришлите фото вещи в&nbsp;Telegram. Не&nbsp;подойдёт: ничего не&nbsp;должны.</p>
           </div>
 

@@ -6,5 +6,5 @@ import { heroFontClass } from "../fonts-v4";
 export const metadata: Metadata = { title: "Первый экран: Журнал", robots: { index: false, follow: false } };
 
 export default function Page() {
-  return <Hero theme="journal" fontClassName={heroFontClass.journal} />;
+  return <main id="main"><Hero theme="journal" fontClassName={heroFontClass.journal} /></main>;
 }

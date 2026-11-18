@@ -62,7 +62,10 @@ export function mountFilm(options: FilmOptions) {
   const focus = options.focus ?? { x: 0.5, y: 0.5 };
   const context = canvas.getContext("2d", { alpha: false });
   const reduced = window.matchMedia(REDUCED);
-  if (!context || sets.length === 0) return { destroy() {} };
+  if (!context || sets.length === 0) {
+    stage.setAttribute("data-film-failed", "");
+    return { destroy() { stage.removeAttribute("data-film-failed"); } };
+  }
   const ctx = context;
 
   let destroyed = false;
@@ -175,12 +178,19 @@ export function mountFilm(options: FilmOptions) {
     options.onState({ progress: shown, frame: Math.round(shown * (set.count - 1)), drawn: drawnIndex, loaded: loadedCount, total: set.count, set: set.dir });
   }
 
+  function setCaption() {
+    const caption = target <= 0.22 ? "1" : target >= 0.3 && target <= 0.58 ? "2" : target >= 0.66 ? "3" : "none";
+    if (track.dataset.caption !== caption) track.dataset.caption = caption;
+  }
+
   function apply() {
     const value = shown.toFixed(4);
     if (value !== lastP) {
       lastP = value;
       track.style.setProperty("--p", value);
     }
+    // Положение выбирает подпись; прозрачность меняется по времени в CSS.
+    setCaption();
     draw();
     report();
   }
@@ -205,6 +215,7 @@ export function mountFilm(options: FilmOptions) {
 
   function onScroll() {
     target = progressNow();
+    setCaption();
     wake();
   }
 
@@ -342,6 +353,7 @@ export function mountFilm(options: FilmOptions) {
     lastTick = 0;
     lastP = "";
     track.style.removeProperty("--p");
+    delete track.dataset.caption;
   }
 
   function applyMode() {
