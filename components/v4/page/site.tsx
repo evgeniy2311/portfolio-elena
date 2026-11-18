@@ -12,4 +12,4 @@ import { Faq } from "./sections/faq";
 import { Contact } from "./sections/contact";
 import themeStyles from "../theme/theme.module.css";
 import styles from "./site.module.css";
-export function Site({ theme }: { theme: HeroTheme }) { return <main id="main" data-theme={theme} className={`${themeStyles.root} ${styles.page} ${heroFontClass[theme]}`}><Header /><div data-v4-hero><Hero theme={theme} /></div><Funnel /><Works /><Check /><Prices /><Steps /><About /><Faq /><Contact /><BottomBar /></main>; }
+export function Site({ theme }: { theme: HeroTheme }) { return <main id="main" data-theme={theme} className={`${themeStyles.root} ${styles.page} ${heroFontClass[theme]}`}><Header /><div data-v4-hero><Hero theme={theme} embedded /></div><Funnel /><Works /><Check /><Prices /><Steps /><About /><Faq /><Contact /><BottomBar /></main>; }

@@ -11,13 +11,15 @@ type Props = {
   theme: HeroTheme;
   /** Классы с переменными шрифтов (app/lab/fonts-v4.ts). */
   fontClassName?: string;
+  /** Общая шапка и следующие разделы уже принадлежат странице. */
+  embedded?: boolean;
 };
 
 /*
  * Первый экран версии 4 (brief-heroes.md): один монтаж, два мира. Раскладка, тексты и движение общие,
  * тема (data-theme) меняет только токены и шрифт имени. Все размеры берутся из токенов в hero.module.css.
  */
-export function Hero({ theme, fontClassName }: Props) {
+export function Hero({ theme, fontClassName, embedded = false }: Props) {
   const set = media[theme];
   const sets = set.sets.map((item) => ({ dir: withBase(item.dir), count: set.count, width: item.width, height: item.height }));
 
@@ -33,7 +35,7 @@ export function Hero({ theme, fontClassName }: Props) {
         stageClassName={styles.stage}
         frameClassName={styles.frame}
       >
-        <header className={styles.header}>
+        {!embedded && <header className={styles.header}>
           <span className={styles.wordmark}>Елена Бадьина</span>
           <nav className={styles.nav} aria-label="Основная">
             <a href="#works">Работы</a>
@@ -43,7 +45,7 @@ export function Hero({ theme, fontClassName }: Props) {
           <ContactLink intent="project" className={styles.headerButton} arrow={false}>
             Написать
           </ContactLink>
-        </header>
+        </header>}
 
         <h1 className={styles.name}>
           <span className={styles.nameL}>Елена</span> <span className={styles.nameR}>Бадьина</span>
@@ -105,9 +107,9 @@ export function Hero({ theme, fontClassName }: Props) {
         </div>
       </div>
 
-      <section className={styles.next} id="works">
+      {!embedded && <section className={styles.next} id="works">
         <p className={styles.nextText}>Дальше: работы</p>
-      </section>
+      </section>}
     </div>
   );
 }
