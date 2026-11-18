@@ -75,11 +75,11 @@ for(const theme of ['journal','night']) test(`${theme}: имя не прыгае
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:width===390?844:900});await page.goto(`/lab/hero-${theme}`,{waitUntil:'domcontentloaded'});
   const name=page.locator('h1');if(await page.evaluate(()=>performance.now())<1300) await expect(name).toHaveCSS('opacity','0');
-  await page.waitForTimeout(1800);await expect(name.locator('xpath=ancestor::div[@data-theme]').first()).toHaveAttribute('data-name-fallback','');
-  await expect.poll(()=>name.evaluate(e=>Number(getComputedStyle(e).opacity)),{timeout:5000}).toBeGreaterThan(0);
-  const boxes=()=>name.evaluate(h=>[...h.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));
-  const first=await boxes();await page.waitForTimeout(1500);const last=await boxes();
-  for(let i=0;i<first.length;i++)for(let j=0;j<first[i].length;j++)expect(Math.abs(first[i][j]-last[i][j])).toBeLessThanOrEqual(1);
+  const samples:{opacity:number;boxes:number[][]}[]=[];
+  for(let step=0;step<=30;step++){samples.push(await name.evaluate(h=>({opacity:Number(getComputedStyle(h).opacity),boxes:[...h.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})})));await page.waitForTimeout(100)}
+  await expect(name.locator('xpath=ancestor::div[@data-theme]').first()).toHaveAttribute('data-name-fallback','');
+  const last=samples.at(-1)!;expect(last.opacity).toBeGreaterThan(0);
+  for(const sample of samples.filter(s=>s.opacity>0.001))for(let i=0;i<last.boxes.length;i++)for(let j=0;j<last.boxes[i].length;j++)expect(Math.abs(sample.boxes[i][j]-last.boxes[i][j])).toBeLessThanOrEqual(1);
  }
 });
 test('контактный кадр не повторяется в других разделах',async({page})=>{await page.goto('/lab/v4-journal');const image=page.locator('#contact img');await expect(image).toHaveAttribute('alt','То же пальто в интерьере, кадр из серии');const all=await page.locator('main img').evaluateAll(images=>images.map(i=>(i as HTMLImageElement).src).filter(src=>src.includes('/burgundy-coat-interior/frame-03-')));expect(all).toHaveLength(1)});
