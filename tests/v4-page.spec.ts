@@ -145,25 +145,25 @@ test('имя доступно без document.fonts',async({page})=>{
 for(const theme of ['journal','night']) test(`${theme}: навигация и изменение высоты не возвращают к фильму`,async({page},info)=>{
  test.skip(!['tablet-768','mobile-375'].includes(info.project.name));test.setTimeout(60000);
  await page.goto(`/lab/v4-${theme}`);await page.waitForTimeout(400);
- await page.evaluate(()=>{const old=window.scrollTo.bind(window);(window as Window & {r10Calls:number}).r10Calls=0;window.scrollTo=((...args:unknown[])=>{(window as Window & {r10Calls:number}).r10Calls++;(old as (...args:unknown[])=>void)(...args)}) as typeof scrollTo});
+ await page.evaluate(()=>{const old=window.scrollTo.bind(window);(window as unknown as Window & {r10Calls:number}).r10Calls=0;window.scrollTo=((...args:unknown[])=>{(window as unknown as Window & {r10Calls:number}).r10Calls++;(old as (...args:unknown[])=>void)(...args)}) as typeof scrollTo});
  for(const id of ['works','prices','faq','steps','contact']){
   if(['works','prices','faq'].includes(id))await page.locator(`header nav a[href="#${id}"]`).click();
   else await page.evaluate(id=>{location.hash=id},id);
   await page.waitForTimeout(1500);
   const position=await page.locator(`#${id}`).evaluate(el=>({top:el.getBoundingClientRect().top,header:document.querySelector('main > header')!.getBoundingClientRect().bottom,y:scrollY}));
   expect(Math.abs(position.top-position.header)).toBeLessThanOrEqual(2);
-  const calls=await page.evaluate(()=>(window as Window & {r10Calls:number}).r10Calls);
+  const calls=await page.evaluate(()=>(window as unknown as Window & {r10Calls:number}).r10Calls);
   const viewport=page.viewportSize()!;await page.setViewportSize({width:viewport.width,height:viewport.height-50});await page.waitForTimeout(500);
   const after=await page.locator(`#${id}`).evaluate(el=>el.getBoundingClientRect().top);expect(Math.abs(after-position.top)).toBeLessThanOrEqual(52);
-  expect(await page.evaluate(()=>(window as Window & {r10Calls:number}).r10Calls)).toBe(calls);
+  expect(await page.evaluate(()=>(window as unknown as Window & {r10Calls:number}).r10Calls)).toBe(calls);
  }
 });
 for(const theme of ['journal','night']) test(`${theme}: поворот в сцене и после неё`,async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();await page.goto(`http://localhost:3111/lab/v4-${theme}`);
- const scene=page.locator('[data-v4-hero] section').first();await scene.evaluate(el=>scrollTo({top:(el.offsetHeight-innerHeight)*.5,behavior:'instant'}));await page.waitForTimeout(600);
- const p=()=>scene.evaluate(el=>(scrollY-(el.getBoundingClientRect().top+scrollY))/(el.offsetHeight-(el.firstElementChild as HTMLElement).offsetHeight));const before=await p();
+ const scene=page.locator('[data-v4-hero] section').first();await scene.evaluate(el=>scrollTo({top:((el as HTMLElement).offsetHeight-innerHeight)*.5,behavior:'instant'}));await page.waitForTimeout(600);
+ const p=()=>scene.evaluate(el=>(scrollY-(el.getBoundingClientRect().top+scrollY))/((el as HTMLElement).offsetHeight-(el.firstElementChild as HTMLElement).offsetHeight));const before=await p();
  for(const viewport of [{width:844,height:390},{width:390,height:844}]){await page.setViewportSize(viewport);await page.waitForTimeout(500);expect(Math.abs((await p())-before)).toBeLessThan(.02)}
- await scene.evaluate(el=>scrollTo({top:el.offsetHeight+400,behavior:'instant'}));await page.waitForTimeout(600);const y=await page.evaluate(()=>scrollY);await page.setViewportSize({width:844,height:390});await page.waitForTimeout(500);expect(await page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(y-2);await context.close();
+ await scene.evaluate(el=>scrollTo({top:(el as HTMLElement).offsetHeight+400,behavior:'instant'}));await page.waitForTimeout(600);const y=await page.evaluate(()=>scrollY);await page.setViewportSize({width:844,height:390});await page.waitForTimeout(500);expect(await page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(y-2);await context.close();
 });
 for(const theme of ['journal','night']) test(`${theme}: портрет при ошибке использует цвет темы`,async({page})=>{
  await page.route(/\/.*(?:elena|portrait|about).*\.(?:avif|webp|jpg|png)(?:\?.*)?$/i,route=>route.abort());await page.goto(`/lab/v4-${theme}`);const img=page.locator('#about img');await img.scrollIntoViewIfNeeded();
@@ -173,7 +173,7 @@ for(const theme of ['journal','night']) test(`${theme}: портрет при о
 test('программная плавная прокрутка не прерывается изменением ширины',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/lab/v4-journal');
  await page.evaluate(()=>scrollTo({top:700,behavior:'instant'}));await page.waitForTimeout(600);
- await page.evaluate(()=>{const original=window.scrollTo.bind(window);(window as Window & {r10Calls:number}).r10Calls=0;window.scrollTo=((...args:unknown[])=>{(window as Window & {r10Calls:number}).r10Calls++;(original as (...args:unknown[])=>void)(...args)}) as typeof scrollTo});
+ await page.evaluate(()=>{const original=window.scrollTo.bind(window);(window as unknown as Window & {r10Calls:number}).r10Calls=0;window.scrollTo=((...args:unknown[])=>{(window as unknown as Window & {r10Calls:number}).r10Calls++;(original as (...args:unknown[])=>void)(...args)}) as typeof scrollTo});
  await page.evaluate(()=>scrollTo({top:1200,behavior:'smooth'}));await page.waitForTimeout(100);await page.setViewportSize({width:844,height:390});await page.waitForTimeout(200);
- expect(await page.evaluate(()=>(window as Window & {r10Calls:number}).r10Calls)).toBe(1);
+ expect(await page.evaluate(()=>(window as unknown as Window & {r10Calls:number}).r10Calls)).toBe(1);
 });
