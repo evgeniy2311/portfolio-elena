@@ -5,3 +5,4 @@
 @media (min-width:1024px) { .root { --header-h:64px; --m:clamp(24px,3.4vw,64px); } }
 :global(html):has(.root[data-theme="journal"]), :global(body):has(.root[data-theme="journal"]) { background:#f1f0ec; }
 :global(html):has(.root[data-theme="night"]), :global(body):has(.root[data-theme="night"]) { background:#0d0d10; }
+.root { --fs-num:clamp(56px,7.2vw,136px); }

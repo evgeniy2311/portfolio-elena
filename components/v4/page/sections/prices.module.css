@@ -37,3 +37,31 @@
 .footer span:last-child { max-width:56ch; }
 @media (min-width:768px) { .facts { grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr); gap:16px; } .contact > a { width:auto; min-height:56px; } }
 @media (min-width:1024px) { .section { padding-block:128px; } .packs,.steps { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; } .pack { border-top:0; padding:0 32px; border-left:1px solid var(--line); } .pack:first-child { padding-left:0; border:0; } .steps { gap:32px; } .offer { flex-direction:row; justify-content:space-between; align-items:center; } .offer p { max-width:56ch; } .about { grid-template-columns:4fr 1fr 6fr 1fr; } .about > :last-child { grid-column:3; } .faq { grid-template-columns:4fr 1fr 7fr; } .faq > :last-child { grid-column:3; } .faq summary { font-size:22px; } }
+/* Линии сохраняют ширину и рисуются преобразованием, без движения видны сразу. */
+.pack,.steps > div,.facts > div,.offer,.faq details,.footer { position:relative; border-top:0; }
+.pack::before,.steps > div::before,.facts > div::before,.offer::before,.faq details::before,.footer::before { content:""; position:absolute; left:0; right:0; top:0; height:1px; background:var(--line); transform-origin:left; transition:transform 900ms var(--ease); }
+:global([data-v4-pending="true"]) .pack::before,:global([data-v4-pending="true"]) .steps > div::before,:global([data-v4-pending="true"]) .facts > div::before,:global([data-v4-pending="true"]) .offer::before,:global([data-v4-pending="true"]) .faq details::before,:global([data-v4-pending="true"]) .footer::before { transform:scaleX(0); }
+.about { gap:0; }
+.aboutHeading { margin-bottom:24px; }
+.aboutText { font-size:17px; margin:24px 0 0; }
+.facts { display:flex; flex-wrap:wrap; gap:24px; }
+.facts > div { flex:1 1 auto; }
+.factNumber { margin:0 0 16px; font:var(--name-weight) 56px/.9 var(--name-font); font-variant-numeric:lining-nums tabular-nums; font-variation-settings:"wdth" 100; white-space:nowrap; }
+.factText { padding-top:24px; }
+@media (max-width:767px) { .facts { flex-direction:column; } }
+@media (min-width:1024px) {
+ .pack { padding-top:24px; }
+ .pack:first-child { border-top:0; }
+ .about { grid-template-columns:4fr 1fr 7fr; grid-template-rows:auto auto 1fr; column-gap:0; }
+ .aboutHeading { grid-column:3; grid-row:1; }
+ .about .portrait { grid-column:1; grid-row:1 / span 3; }
+ .about .aboutText { grid-column:3; grid-row:2; font-size:22px; margin:0; }
+ .about .facts { grid-column:3; grid-row:3; align-self:start; }
+ .factNumber { font-size:var(--fs-num); }
+}
+@media (prefers-reduced-motion:reduce) { .pack::before,.steps > div::before,.facts > div::before,.offer::before,.faq details::before,.footer::before { transition:none; transform:none; } }
+.footerName.footerName { min-height:0; margin:96px 0 48px; overflow:visible; container-type:inline-size; --m:0px; }
+.footerName > div { position:static; margin:0; pointer-events:none; }
+.footerName > div > span { width:max-content; opacity:1; transform:none; }
+/* Узкая ось сохраняет размер цены и не даёт ей заходить в соседнюю колонку. */
+.number { font-variation-settings:"wdth" 72; }

@@ -6,3 +6,8 @@
 .reveal { opacity:1; }
 @media (min-width:1280px) { .heading { font-size:56px; } }
 @media (prefers-reduced-motion:no-preference) { .pending { opacity:0; transform:translateY(16px); } .reveal { transition:opacity 900ms var(--ease),transform 900ms var(--ease); } }
+@media (prefers-reduced-motion:no-preference) {
+ .stagger.pending { opacity:1; transform:none; }
+ .stagger :global([data-v4-reveal]) { transition:opacity 900ms var(--ease),transform 900ms var(--ease); transition-delay:var(--reveal-delay,0ms); }
+ .stagger.pending :global([data-v4-reveal]) { opacity:0; transform:translateY(16px); }
+}

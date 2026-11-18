@@ -18,10 +18,25 @@ const OVERLAP = 0;
 const LINE_GAP = 8; // зазор между строками имени, как в hero.module.css
 const MIN_K = 0.5;
 
-export function HeroFit() {
+export function HeroFit({ footer = false }: { footer?: boolean } = {}) {
   const marker = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    if (footer) {
+      const root = marker.current?.closest<HTMLElement>("[data-footer-name]");
+      const name = root?.querySelector<HTMLElement>("[data-footer-name-lines]");
+      const lines = name?.querySelectorAll<HTMLElement>("[data-footer-name-line]");
+      if (!root || !name || !lines?.length) return;
+      const compute = () => {
+        lines.forEach(line => line.style.removeProperty("font-size"));
+        const widths = Array.from(lines, line => line.getBoundingClientRect().width);
+        const needed = matchMedia("(max-width: 599px)").matches ? Math.max(...widths) : widths.reduce((a, b) => a + b, 0);
+        const ratio = Math.min(1, name.clientWidth / needed);
+        if (ratio < 1) lines.forEach(line => { line.style.fontSize = `${parseFloat(getComputedStyle(line).fontSize) * ratio}px`; });
+      };
+      compute(); const observer = new ResizeObserver(compute); observer.observe(root);
+      document.fonts?.ready.then(compute); return () => observer.disconnect();
+    }
     const root = marker.current?.closest<HTMLElement>(`.${styles.root}`);
     const name = root?.querySelector<HTMLElement>("h1");
     const frame = root?.querySelector<HTMLElement>(`.${styles.frame}`);
@@ -54,7 +69,7 @@ export function HeroFit() {
     // Шрифт имени подгружается позже: высота строки меняется, пересчитываем.
     document.fonts?.ready.then(compute);
     return () => observer.disconnect();
-  }, []);
+  }, [footer]);
 
   return <span ref={marker} hidden />;
 }

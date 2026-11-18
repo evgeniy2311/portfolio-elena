@@ -11,3 +11,17 @@ for (const theme of ["journal", "night"]) {
   });
 }
 test('сообщения пакетов кодируются в адрес Telegram', () => { for (const intent of ['pack-cover', 'pack-10', 'pack-20'] as const) expect(telegramHref(intent, 'https://t.me/test_user')).toContain('text='); });
+for (const theme of ["journal", "night"]) {
+  test(`${theme}: акценты и порядок на телефоне`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/lab/v4-${theme}`);
+    const about = page.locator('#about');
+    const heading = await about.locator('h2').boundingBox();
+    const portrait = await about.locator('img').boundingBox();
+    const text = await about.getByText('Больше пяти лет', { exact: false }).boundingBox();
+    expect(heading!.y).toBeLessThan(portrait!.y);
+    expect(portrait!.y).toBeLessThan(text!.y);
+    await expect(page.locator('[data-footer-name]')).toHaveAttribute('aria-hidden', 'true');
+    expect(await about.getByText('5+', { exact: true }).evaluate(el => getComputedStyle(el).fontSize)).toBe('56px');
+  });
+}
