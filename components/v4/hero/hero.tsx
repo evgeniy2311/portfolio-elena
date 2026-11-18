@@ -4,6 +4,7 @@ import media from "@/lib/v4/hero-media.json";
 import { withBase } from "@/lib/media-path";
 import { HeroFit } from "./hero-fit";
 import styles from "./hero.module.css";
+import themeStyles from "../theme/theme.module.css";
 
 export type HeroTheme = "journal" | "night";
 
@@ -17,14 +18,14 @@ type Props = {
 
 /*
  * Первый экран версии 4 (brief-heroes.md): один монтаж, два мира. Раскладка, тексты и движение общие,
- * тема (data-theme) меняет только токены и шрифт имени. Все размеры берутся из токенов в hero.module.css.
+ * тема (data-theme) меняет только токены и шрифт имени. Все размеры берутся из общих токенов темы.
  */
 export function Hero({ theme, fontClassName, embedded = false }: Props) {
   const set = media[theme];
   const sets = set.sets.map((item) => ({ dir: withBase(item.dir), count: set.count, width: item.width, height: item.height }));
 
   return (
-    <div className={[styles.root, fontClassName].filter(Boolean).join(" ")} data-theme={theme}>
+    <div className={[styles.root, themeStyles.root, fontClassName].filter(Boolean).join(" ")} data-theme={theme}>
       <Film
         sets={sets}
         lqip={set.lqip}
