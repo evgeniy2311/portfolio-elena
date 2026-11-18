@@ -132,6 +132,7 @@ test('поворот переключает набор без пустого к�
  await expect.poll(async()=>Math.abs((await page.locator('section').first().evaluate(e=>parseFloat((e as HTMLElement).style.getPropertyValue('--p'))))-progress)).toBeLessThan(0.03);
  await expect.poll(()=>requested.some(url=>url.includes('/d/'))).toBe(true);
  await expect(page.locator('[data-film-ready]')).toHaveCount(1);
+ const pixel=await page.locator('canvas').first().evaluate(c=>Array.from((c as HTMLCanvasElement).getContext('2d')!.getImageData(0,0,1,1).data));expect(pixel[0]+pixel[1]+pixel[2]).toBeGreaterThan(100);
  await page.setViewportSize({width:390,height:844});await expect(page.locator('[data-film-ready]')).toHaveCount(1);await context.close();
 });
 
