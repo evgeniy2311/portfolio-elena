@@ -37,3 +37,10 @@ tests/refactor-parity.spec.ts-snapshots/*.png
 
 # Адаптивные версии кадров строит scripts/build-images.mjs перед dev и сборкой
 public/works/_r/
+
+# Пробные кадры технического стенда фильма (пересоздаются из пробного ролика, см. docs/sessions/2026-11-18-wow-site-v4-svod.md)
+public/v4/probe/
+
+# Черновые кадры фильма для двух первых экранов на выбор (до выбора стиля в Git не входят)
+public/v4/hero-journal/
+public/v4/hero-night/
