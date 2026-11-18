@@ -338,8 +338,12 @@ export function mountFilm(options: FilmOptions) {
 
   const resizeObserver = new ResizeObserver(() => {
     if (!armed) return;
+    const previousProgress = target;
     sizeCanvas();
     measure();
+    if (previousProgress > 0 && previousProgress < 1 && Math.abs(progressNow() - previousProgress) > 0.001) {
+      window.scrollTo({ top: top + previousProgress * travel, behavior: "instant" });
+    }
     target = progressNow();
     startLoading();
     draw(true);
