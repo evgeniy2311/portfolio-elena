@@ -1,5 +1,7 @@
+:global(html):has(.page) { scroll-padding-top:0; scroll-behavior:auto; }
 .page { min-height:100svh; background:var(--bg); color:var(--ink); font:400 17px/1.3 var(--font-v4-ui),sans-serif; overflow-x:clip; }
 .page :global(section) { scroll-margin-top:var(--header-h); }
+.page :global(#contact) { min-height:calc(100svh - var(--header-h)); }
 .page :global(a:focus-visible), .page :global(summary:focus-visible) { outline:2px solid var(--accent); outline-offset:3px; }
 .section { padding:64px var(--m); border-top:1px solid var(--line); }
 .alternate { background:var(--bg-2); }
