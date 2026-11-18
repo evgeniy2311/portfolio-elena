@@ -58,15 +58,28 @@ test('кадр воронки на планшете не шире 478 пиксе
 });
 test('PixelReveal останавливается при смене reduced motion во время сборки', async ({page}) => {
   await page.setViewportSize({width:1024,height:600});
-  await page.addInitScript(() => { const original = CanvasRenderingContext2D.prototype.drawImage; (window as unknown as {draws:number}).draws = 0; CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof original>) { if (this.canvas.closest('#funnel')) (window as unknown as {draws:number}).draws++; return original.apply(this, args); } as typeof original; });
-  await page.goto('/lab/v4-journal');
-  const funnel=page.locator('#funnel'); await expect(funnel).toHaveAttribute('data-enabled','true');
+  await page.exposeBinding('reduceFromDraw', async ({page: current}) => { await current.emulateMedia({reducedMotion:'reduce'}); });
+  await page.addInitScript(() => {
+    type Probe = {requested:boolean; visible:boolean; afterReduced:number};
+    const w=window as unknown as {motionProbe:Probe; reduceFromDraw:()=>Promise<void>}; w.motionProbe={requested:false,visible:false,afterReduced:0};
+    const original=CanvasRenderingContext2D.prototype.drawImage, media=matchMedia('(prefers-reduced-motion: reduce)');
+    CanvasRenderingContext2D.prototype.drawImage=function(this:CanvasRenderingContext2D,...args:Parameters<typeof original>){
+      const result=original.apply(this,args), canvas=this.canvas;
+      if(canvas.closest('#funnel')) {
+        if(media.matches) w.motionProbe.afterReduced++;
+        if(!w.motionProbe.requested){w.motionProbe.requested=true;queueMicrotask(()=>{w.motionProbe.visible=canvas.isConnected && getComputedStyle(canvas).opacity==='1';void w.reduceFromDraw();});}
+      }
+      return result;
+    } as typeof original;
+  });
+  await page.goto('/lab/v4-journal'); const funnel=page.locator('#funnel'); await expect(funnel).toHaveAttribute('data-enabled','true');
   await funnel.evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.clientHeight-el.firstElementChild!.clientHeight)*.55,behavior:'instant'}));
-  const canvases=funnel.locator('canvas'); await expect.poll(()=>canvases.evaluateAll(cs=>cs.some(c=>getComputedStyle(c).opacity==='1'))).toBeTruthy();
-  await page.emulateMedia({reducedMotion:'reduce'}); await expect.poll(()=>canvases.evaluateAll(cs=>cs.every(c=>getComputedStyle(c).opacity==='0'||getComputedStyle(c).display==='none'))).toBeTruthy();
-  const draws = await page.evaluate(() => (window as unknown as {draws:number}).draws);
-  await page.waitForTimeout(1200); expect(await page.evaluate(() => (window as unknown as {draws:number}).draws)).toBe(draws); expect(await canvases.evaluateAll(cs=>cs.every(c=>getComputedStyle(c).opacity==='0'||getComputedStyle(c).display==='none'))).toBeTruthy();
+  await expect.poll(()=>page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)).toBeTruthy();
+  await page.waitForTimeout(1200);
+  const probe=await page.evaluate(()=>(window as unknown as {motionProbe:{requested:boolean;visible:boolean;afterReduced:number}}).motionProbe);
+  expect(probe).toEqual({requested:true,visible:true,afterReduced:0}); await expect(funnel.locator('canvas')).toHaveCount(0);
 });
+
 test('PixelReveal не запускается после включения reduced motion вне экрана', async ({page}) => {
   await page.addInitScript(() => { const original = CanvasRenderingContext2D.prototype.drawImage; (window as unknown as {workDraws:number}).workDraws = 0; CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof original>) { if (this.canvas.closest('#works')) (window as unknown as {workDraws:number}).workDraws++; return original.apply(this, args); } as typeof original; });
   await page.goto('/lab/v4-journal'); await page.emulateMedia({reducedMotion:'reduce'});

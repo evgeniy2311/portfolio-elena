@@ -19,7 +19,7 @@ for (const theme of ['journal', 'night']) for (const failure of ['throw', 'null'
       for (const image of await images.all()) {
         await image.scrollIntoViewIfNeeded();
         await expect(image).toBeVisible();
-        await expect.poll(() => image.evaluate(el=>{let p:Element|null=el;while(p){const s=getComputedStyle(p);if(s.visibility==='hidden'||s.display==='none'||Number(s.opacity)===0)return false;p=p.parentElement;}return true;})).toBeTruthy();
+        await expect.poll(() => image.evaluate(el=>{let p:Element|null=el;while(p){const s=getComputedStyle(p);if(s.visibility==='hidden'||s.display==='none'||Number(s.opacity)<1)return false;p=p.parentElement;}return true;})).toBeTruthy();
         await expect.poll(() => image.evaluate((el:HTMLImageElement)=>el.complete && el.naturalWidth > 0 && !el.hasAttribute('data-failed') && !el.currentSrc.startsWith('data:'))).toBeTruthy();
       }
     }

@@ -40,10 +40,24 @@ for(const theme of ['journal','night']) test(`${theme}: ошибки изобр�
 });
 
 test('ошибка во время сборки удаляет уже видимый canvas',async({page})=>{
-  await page.setViewportSize({width:1440,height:900}); await page.goto('/lab/v4-night',{waitUntil:'networkidle'}); await expect(page.locator('#funnel')).toHaveAttribute('data-enabled','true');
-  const steps=page.locator('#steps'); await steps.scrollIntoViewIfNeeded(); await expect(steps).toHaveAttribute('data-steps-entered','true');
-  const frame=steps.locator('[data-step-slot]').first();
-  await expect.poll(()=>frame.locator('canvas').evaluateAll(cs=>cs.some(c=>getComputedStyle(c).opacity==='1'))).toBeTruthy();
-  const image=frame.locator('img'); await image.dispatchEvent('error');
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(()=>{
+    const w=window as unknown as {stepFailure:{fired:boolean; visible:boolean}}; w.stepFailure={fired:false,visible:false};
+    const original=CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage=function(this:CanvasRenderingContext2D,...args:Parameters<typeof original>){
+      const result=original.apply(this,args), canvas=this.canvas, slot=canvas.closest('[data-step-slot]');
+      if(slot && slot===document.querySelector('#steps [data-step-slot]') && !w.stepFailure.fired){
+        w.stepFailure.fired=true; queueMicrotask(()=>{w.stepFailure.visible=canvas.isConnected && getComputedStyle(canvas).opacity==='1';slot.querySelector('img')?.dispatchEvent(new Event('error'));});
+      }
+      return result;
+    } as typeof original;
+  });
+  await page.goto('/lab/v4-night',{waitUntil:'networkidle'}); await expect(page.locator('#funnel')).toHaveAttribute('data-enabled','true');
+  const steps=page.locator('#steps'); const frame=steps.locator('[data-step-slot]').first(); const image=frame.locator('img'); const before=await frame.boundingBox();
+  await steps.scrollIntoViewIfNeeded(); await expect(steps).toHaveAttribute('data-steps-entered','true');
+  await expect.poll(()=>page.evaluate(()=>(window as unknown as {stepFailure:{fired:boolean}}).stepFailure.fired)).toBeTruthy();
   await expect(image).toHaveAttribute('data-failed',''); await expect(frame.locator('canvas')).toHaveCount(0);
+  const state=await frame.evaluate(el=>({visible:(window as unknown as {stepFailure:{visible:boolean}}).stepFailure.visible,background:getComputedStyle(el).backgroundColor,image:getComputedStyle(el.querySelector('img')!).backgroundColor,border:getComputedStyle(el).borderTopWidth}));
+  expect(state).toEqual({visible:true,background:'rgb(13, 13, 16)',image:'rgb(13, 13, 16)',border:'1px'});
+  const after=await frame.boundingBox(); expect(after!.width).toBeCloseTo(before!.width,1); expect(after!.height).toBeCloseTo(before!.height,1);
 });
