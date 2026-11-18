@@ -144,11 +144,11 @@
   font-size: calc((100cqw - 2 * var(--m)) * var(--fit-line-2) * var(--name-k, 1));
 }
 
-/* Движение имени: половины уезжают в стороны (6vw) и гаснут к 0,25 прокрутки сцены. */
+/* Имя раздвигается до 0,25; на телефоне исчезает раньше, до 0,10. */
 .nameL,
 .nameR {
   --k: clamp(0, var(--p, 0) / 0.25, 1);
-  opacity: calc(1 - var(--k));
+  opacity: calc(1 - clamp(0, var(--p, 0) / 0.1, 1));
 }
 
 .nameL {
@@ -381,8 +381,8 @@
   }
 }
 
-/* Компьютер: от 1024 px по ширине и от 600 px по высоте. */
-@media (min-width: 1024px) and (min-height: 600px) {
+/* Компьютер: от 1024 px по ширине. */
+@media (min-width: 1024px) {
   .stage {
     display: block;
     padding-top: 0;
@@ -391,7 +391,7 @@
     --fw: calc(var(--fh) * 0.75);
     /* Ширина боковой колонки: до рамки в её полном размере остаётся зазор 48 px. */
     --col: min(400px, calc((100cqw - var(--fw)) / 2 - var(--m) - 48px));
-    --frame-top: 96px;
+    --frame-top: 128px;
     /* Ширина подписей: до рамки в её полном размере остаётся зазор 24 px. */
     --capw: calc((100cqw - var(--fw)) / 2 - var(--m) - 24px);
   }
@@ -427,9 +427,10 @@
   /* Имя: одна строка во всю ширину сетки, верх прописных на 96 px; рамка лежит поверх его нижней части. */
   .name {
     position: absolute;
-    top: var(--frame-top);
+    top: 96px;
     left: var(--m);
     right: var(--m);
+    z-index: 4;
     margin: 0;
     order: 0;
     flex-direction: row;
@@ -442,6 +443,7 @@
   .nameL,
   .nameR {
     font-size: clamp(64px, calc((100cqw - 2 * var(--m)) * var(--fit-desktop)), 236px);
+    opacity: calc(1 - var(--k));
   }
 
   /* Рамка: размер в раскладке постоянный, рост только через scale от центра. */
