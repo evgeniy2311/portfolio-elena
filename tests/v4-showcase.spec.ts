@@ -83,7 +83,8 @@ test('разделы доступны без JavaScript', async ({browser}) => {
   const context=await browser.newContext({baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000', javaScriptEnabled:false,viewport:{width:375,height:667}}); const page=await context.newPage();
   await page.goto('/lab/v4-journal'); for(const id of ['funnel','works','check']) await expect(page.locator(`#${id}`)).toBeVisible();
   await expect(page.locator('#funnel [data-filled="true"]')).toHaveCount(5); await expect(page.locator('#works article')).toHaveCount(3);
-  await expect(page.locator('#check h3')).toHaveCount(4);
+  await expect(page.locator('#check h3')).toHaveCount(4); await expect(page.locator('#steps [data-step-slot] img')).toHaveCount(6);
+  await expect(page.locator('#steps canvas')).toHaveCount(0);
   const lines = await page.locator('#check h3').evaluateAll(headings => headings.map(h => { const css=getComputedStyle(h.parentElement!.parentElement!, '::before'); return [css.height, css.transform]; }));
   expect(lines).toEqual(Array(4).fill(['1px','none'])); await context.close();
 });
@@ -104,8 +105,8 @@ test('общая сетка и типографика разделов', async (
 });
 test('первый кадр на планшете и три кадра кейса без растяжения', async ({page}) => {
   await page.setViewportSize({width:768,height:1024}); await page.emulateMedia({reducedMotion:'reduce'}); await page.goto('/lab/v4-journal');
-  const result=page.locator('#works article').first().locator('canvas'); await expect(result).toHaveCount(3);
-  const boxes=await result.evaluateAll(cs=>cs.map(c=>c.getBoundingClientRect())); expect(Math.max(...boxes.map(b=>b.top))-Math.min(...boxes.map(b=>b.top))).toBeLessThan(2);
+  const result=page.locator('#works article').first().locator('img'); await expect(result).toHaveCount(4);
+  const boxes=(await result.evaluateAll(cs=>cs.map(c=>c.getBoundingClientRect()))).slice(1); expect(Math.max(...boxes.map(b=>b.top))-Math.min(...boxes.map(b=>b.top))).toBeLessThan(2);
   const image=page.locator('#funnel img').first(); await image.scrollIntoViewIfNeeded(); await image.evaluate((el:HTMLImageElement)=>el.decode());
   const info=await image.evaluate(async (el:HTMLImageElement)=>{const bitmap=await createImageBitmap(await (await fetch(el.currentSrc)).blob()); return {file:bitmap.width,shown:el.getBoundingClientRect().width};}); expect(info.file).toBeGreaterThanOrEqual(info.shown);
 });
@@ -120,4 +121,35 @@ test('файлы кадров лонгслива учитывают увелич
       expect(info.file).toBeGreaterThanOrEqual(info.shown);
     }
   }
+});
+for (const theme of ['journal','night']) {
+  test(`${theme}: три шага и шесть кадров`, async ({page}) => {
+    await page.setViewportSize({width:1440,height:900}); await page.goto(`/lab/v4-${theme}`);
+    const section=page.locator('#steps'); const slots=section.locator('[data-step-slot]'); await expect(slots).toHaveCount(9); await expect(slots.locator('img')).toHaveCount(6); await expect(slots.locator('[aria-hidden="true"][data-empty]')).toHaveCount(3);
+    await section.scrollIntoViewIfNeeded(); await expect(section).toHaveAttribute('data-steps-entered','true'); await page.waitForTimeout(2500);
+    expect(await slots.locator('canvas').evaluateAll(cs=>cs.every(c=>getComputedStyle(c).opacity==='0'||getComputedStyle(c).display==='none'))).toBeTruthy();
+    await expect.poll(()=>slots.locator('img').evaluateAll(ims=>ims.every(im=>(im as HTMLImageElement).complete&&(im as HTMLImageElement).naturalWidth>0))).toBeTruthy();
+    const tops=await section.getByText(/^ШАГ\s*\d$/).evaluateAll(els=>els.map(e=>e.getBoundingClientRect().top)); expect(Math.max(...tops)-Math.min(...tops)).toBeLessThan(2);
+    await page.emulateMedia({reducedMotion:'reduce'}); await page.goto(`/lab/v4-${theme}`); const reduced=page.locator('#steps [data-step-slot]');
+    await expect(reduced.locator('img')).toHaveCount(6); for(const img of await reduced.locator('img').all()) await expect(img).toBeVisible();
+    await expect(reduced.locator('canvas')).toHaveCount(0);
+    await page.setViewportSize({width:390,height:844}); expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
+  });
+}
+test('названия деталей на телефоне в одну строку',async({page})=>{await page.setViewportSize({width:375,height:667});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/lab/v4-journal');const lines=await page.locator('#check h3').evaluateAll(els=>els.map(e=>{const r=document.createRange();r.selectNodeContents(e);return new Set([...r.getClientRects()].map(x=>Math.round(x.top))).size}));expect(lines).toEqual([1,1,1,1]);});
+
+test('ошибка изображения шага не скрывает рамку и не запускает canvas', async ({page}) => {
+  await page.route('**/works/_r/beige-windbreaker/frame-12-*', route=>route.abort());
+  await page.goto('/lab/v4-journal'); const image=page.locator('#steps [data-step-slot] img').nth(1); await image.scrollIntoViewIfNeeded();
+  await expect(image).toHaveAttribute('data-failed',''); await page.waitForTimeout(1800);
+  expect(await image.locator('..').locator('..').locator('canvas').evaluate(c=>getComputedStyle(c).opacity)).toBe('0');
+});
+test('переход по якорю запускает сцену шагов', async ({page})=>{
+  await page.goto('/lab/v4-journal#steps'); const section=page.locator('#steps'); await expect(section).toHaveAttribute('data-steps-entered','true'); await page.waitForTimeout(2500);
+  expect(await section.locator('canvas').evaluateAll(cs=>cs.every(c=>getComputedStyle(c).opacity==='0'))).toBeTruthy();
+});
+test('медленная загрузка кадра не задерживает линию шага', async ({page})=>{
+  await page.route('**/works/_r/beige-windbreaker/source-1-*', async route => { await new Promise(r=>setTimeout(r,3500)); await route.continue().catch(()=>{}); });
+  await page.goto('/lab/v4-journal',{waitUntil:'domcontentloaded'}); const section=page.locator('#steps'); await section.scrollIntoViewIfNeeded(); await expect(section).toHaveAttribute('data-steps-entered','true'); await page.waitForTimeout(1300);
+  const value=await section.locator('[data-step-slot]').first().evaluate(el=>new DOMMatrixReadOnly(getComputedStyle(el.parentElement!.parentElement!, '::before').transform).a); expect(value).toBeGreaterThan(.99);
 });

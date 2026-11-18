@@ -5,51 +5,56 @@ import type { WorkImage } from '@/lib/works';
 import { pixelStep } from './pixel-reveal-engine';
 import styles from './pixel-reveal.module.css';
 
-export function PixelReveal({ image, alt, sizes, active, delay = 0, className = '' }: { image: WorkImage; alt: string; sizes: string; active?: boolean; delay?: number; className?: string }) {
+export function PixelReveal({ image, alt, sizes, active, delay = 0, startAt, className = '' }: { image: WorkImage; alt: string; sizes: string; active?: boolean; delay?: number; startAt?: number; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = root.current;
     if (!node) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const canvas = node.querySelector('canvas')!;
     const img = node.querySelector('img')!;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    let timer = 0, raf = 0, started = false, cancelled = false;
+    let canvas: HTMLCanvasElement | null = null, ctx: CanvasRenderingContext2D | null = null;
+    let timer = 0, endTimer = 0, raf = 0, started = false, cancelled = false;
+    const clear = () => { clearTimeout(timer); clearTimeout(endTimer); cancelAnimationFrame(raf); if (canvas) canvas.style.opacity = '0'; };
     const draw = () => {
-      if (started || cancelled || motion.matches || !img.complete || !img.naturalWidth) return;
+      if (started || cancelled || motion.matches || img.hasAttribute('data-failed') || !img.complete || !img.naturalWidth || !canvas || !ctx) return;
       started = true;
+      const origin = startAt ?? performance.now();
+      const remaining = origin + delay + 1000 - performance.now();
+      if (remaining <= 0) return;
+      if (startAt !== undefined) endTimer = window.setTimeout(clear, remaining);
       timer = window.setTimeout(() => {
         if (cancelled || motion.matches) return;
-        const begin = performance.now();
+        const begin = startAt === undefined ? performance.now() : origin + delay;
         const tick = (now: number) => {
-          if (cancelled || motion.matches) { canvas.style.opacity = '0'; return; }
+          if (cancelled || motion.matches || !canvas || !ctx) { clear(); return; }
           const cells = pixelStep(now - begin);
-          if (cells === null) { canvas.style.opacity = '0'; return; }
+          if (cells === null) { clear(); return; }
           canvas.width = cells; canvas.height = Math.round(cells * 4 / 3);
-          const ratio = 3 / 4;
-          const width = Math.min(img.naturalWidth, img.naturalHeight * ratio);
-          const height = width / ratio;
+          const width = Math.min(img.naturalWidth, img.naturalHeight * 3 / 4);
+          const height = width * 4 / 3;
           ctx.drawImage(img, (img.naturalWidth - width) / 2, (img.naturalHeight - height) / 2, width, height, 0, 0, canvas.width, canvas.height);
           canvas.style.opacity = '1'; raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
-      }, delay);
+      }, Math.max(0, origin + delay - performance.now()));
     };
     let observer: IntersectionObserver | undefined;
     const enter = () => { if (motion.matches) return; if (img.complete) draw(); else img.addEventListener('load', draw, { once: true }); };
     const arm = () => {
       if (motion.matches || started || cancelled) return;
+      canvas = document.createElement('canvas'); canvas.className = styles.canvas; canvas.setAttribute('aria-hidden','true');
+      ctx = canvas.getContext('2d'); if (!ctx) { canvas = null; return; }
+      node.appendChild(canvas);
       if (active === undefined) { observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { enter(); observer?.disconnect(); } }); observer.observe(node); }
       else if (active) enter();
     };
     const changeMotion = () => {
       if (!motion.matches) { arm(); return; }
-      observer?.disconnect(); img.removeEventListener('load', draw);
-      clearTimeout(timer); cancelAnimationFrame(raf); canvas.style.opacity = '0';
+      observer?.disconnect(); img.removeEventListener('load', draw); clear(); canvas?.remove(); canvas = null; ctx = null;
     };
-    motion.addEventListener('change', changeMotion); arm();
-    return () => { cancelled = true; motion.removeEventListener('change', changeMotion); observer?.disconnect(); img.removeEventListener('load', draw); clearTimeout(timer); cancelAnimationFrame(raf); canvas.style.opacity = '0'; };
-  }, [active, delay, image]);
-  return <div ref={root} className={`${styles.frame} ${className}`}><Photo image={image} alt={alt} sizes={sizes} className={styles.image} /><canvas className={styles.canvas} aria-hidden="true" /></div>;
+    const fail = () => { clear(); };
+    img.addEventListener('error', fail); motion.addEventListener('change', changeMotion); arm();
+    return () => { cancelled = true; img.removeEventListener('error', fail); motion.removeEventListener('change', changeMotion); observer?.disconnect(); img.removeEventListener('load', draw); clear(); canvas?.remove(); };
+  }, [active, delay, image, startAt]);
+  return <div ref={root} className={`${styles.frame} ${className}`}><Photo image={image} alt={alt} sizes={sizes} className={styles.image} /></div>;
 }

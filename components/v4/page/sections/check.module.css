@@ -14,3 +14,5 @@
 .row h3 { font:500 22px var(--font-v4-ui),sans-serif; margin:0; }
 .row p { font-size:14px; margin:8px 0 0; }
 @media (min-width:1024px) { .section { padding-block:128px; } .layout > :first-child { grid-column:1 / 7; } .layout > :last-child { grid-column:8 / 13; } }
+
+@media (max-width:599px) { .crop { width:72px; height:72px; } .row { gap:8px; } }
