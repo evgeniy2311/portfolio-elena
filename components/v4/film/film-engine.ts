@@ -78,6 +78,8 @@ export function mountFilm(options: FilmOptions) {
   let loadedCount = 0;
   let queue: number[][] = [];
   let inFlight = 0;
+  let generation = 0;
+  let previous: { set: FrameSet; images: (HTMLImageElement | null)[]; ready: boolean[] } | null = null;
 
   let top = 0;
   let travel = 1;
@@ -103,15 +105,17 @@ export function mountFilm(options: FilmOptions) {
   try { scratchCtx = scratch.getContext("2d", { alpha: false }); } catch { /* Рисуем без пиксельного вступления. */ }
 
   function chooseSet() {
-    const need = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
-    // Запас 25 %: кадр чуть уже рамки растягивается незаметно, а весит заметно меньше.
-    return sets.find((candidate) => candidate.width >= need * 0.75) ?? sets[sets.length - 1];
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "")) return sets[0];
+    const need = canvas.width * 0.95;
+    return sets.find(candidate => candidate.width >= need) ?? sets[sets.length - 1];
   }
 
   function sizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.max(1, Math.round(canvas.clientWidth * dpr));
-    const height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    const cssWidth = canvas.clientWidth;
+    const density = Math.min(window.devicePixelRatio || 1, Math.max(...sets.map(item => item.width)) / Math.max(1, cssWidth));
+    const width = Math.max(1, Math.round(cssWidth * density));
+    const height = Math.max(1, Math.round(canvas.clientHeight * density));
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
@@ -129,15 +133,12 @@ export function mountFilm(options: FilmOptions) {
     return clamp((window.scrollY - top) / travel, 0, 1);
   }
 
-  function nearestReady(index: number) {
-    if (!set) return -1;
-    if (ready[index]) return index;
-    for (let step = 1; step < set.count; step += 1) {
-      const before = index - step;
-      const after = index + step;
-      if (before >= 0 && ready[before]) return before;
-      if (after < set.count && ready[after]) return after;
-      if (before < 0 && after >= set.count) break;
+  function nearestReady(index: number, available: boolean[], count: number) {
+    if (available[index]) return index;
+    for (let step = 1; step < count; step += 1) {
+      const before = index - step, after = index + step;
+      if (before >= 0 && available[before]) return before;
+      if (after < count && available[after]) return after;
     }
     return -1;
   }
@@ -145,10 +146,13 @@ export function mountFilm(options: FilmOptions) {
   function draw(force = false) {
     if (!set) return;
     const wanted = Math.round(shown * (set.count - 1));
-    const index = nearestReady(wanted);
+    const exact = ready[wanted];
+    const oldIndex = previous ? nearestReady(Math.round(shown * (previous.set.count - 1)), previous.ready, previous.set.count) : -1;
+    const useOld = !exact && oldIndex >= 0;
+    const index = useOld ? oldIndex : nearestReady(wanted, ready, set.count);
     if (index < 0) return;
-    if (!force && index === drawnIndex && block === drawnBlock) return;
-    const image = images[index];
+    if (!force && !useOld && index === drawnIndex && block === drawnBlock) return;
+    const image = useOld ? previous?.images[index] : images[index];
     if (!image) return;
     const cw = canvas.width;
     const ch = canvas.height;
@@ -175,7 +179,7 @@ export function mountFilm(options: FilmOptions) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(scratch, 0, 0, sw, sh, 0, 0, cw, ch);
     }
-    drawnIndex = index;
+    drawnIndex = useOld ? -1 : index;
     drawnBlock = block;
     if (!stage.hasAttribute("data-film-ready")) stage.setAttribute("data-film-ready", "");
   }
@@ -273,12 +277,13 @@ export function mountFilm(options: FilmOptions) {
   function load(index: number) {
     if (!set) return;
     const current = set;
+    const currentGeneration = generation;
     inFlight += 1;
     const image = new Image();
     image.decoding = "async";
     const done = (ok: boolean) => {
+      if (destroyed || currentGeneration !== generation) return;
       inFlight -= 1;
-      if (destroyed || set !== current) return;
       if (ok) {
         images[index] = image;
         ready[index] = true;
@@ -303,13 +308,21 @@ export function mountFilm(options: FilmOptions) {
   }
 
   function startLoading() {
-    set = chooseSet();
+    const next = chooseSet();
+    if (set === next) return;
+    if (set && ready.some(Boolean)) previous = { set, images, ready };
+    generation += 1;
+    inFlight = 0;
+    set = next;
+    drawnIndex = -1;
     const count = set.count;
     images = new Array(count).fill(null);
     ready = new Array(count).fill(false);
     loadedCount = 0;
     const taken = new Set<number>([0, count - 1]);
-    queue = [[0], [count - 1]];
+    const currentIndex = Math.round(shown * (count - 1));
+    taken.add(currentIndex);
+    queue = [[currentIndex], ...(currentIndex === 0 ? [] : [[0]]), ...(currentIndex === count - 1 ? [] : [[count - 1]])];
     for (const stride of STRIDES) {
       const pass: number[] = [];
       for (let i = 0; i < count; i += stride) {
@@ -328,6 +341,7 @@ export function mountFilm(options: FilmOptions) {
     sizeCanvas();
     measure();
     target = progressNow();
+    startLoading();
     draw(true);
     wake();
   });
