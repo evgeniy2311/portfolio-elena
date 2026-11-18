@@ -13,7 +13,7 @@ export function SiteHeader({ current }: HeaderProps) {
         {/* На главной ссылка ведёт на эту же страницу: её предзагрузка (~23 KB данных) ничего не даёт первому экрану. */}
         <Link className="wordmark" href="/" prefetch={current === "home" ? false : undefined} aria-label="Елена Бадьина, на главную">
           Елена Бадьина
-          <small>одежда и обувь для маркетплейсов</small>
+          <small>fashion-визуал для маркетплейсов</small>
         </Link>
         <nav aria-label="Основная навигация">
           <Link href="/works" aria-current={current === "works" ? "page" : undefined}>Работы</Link>
@@ -47,7 +47,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="shell site-footer-row">
         <span className="site-footer-name">Елена Бадьина</span>
-        <span>Визуал для карточек одежды и обуви: Ozon, Wildberries, Lamoda, сайты брендов</span>
+        <span>Fashion-визуал для карточек одежды и обуви: Ozon, Wildberries, Lamoda, сайты брендов</span>
       </div>
     </footer>
   );

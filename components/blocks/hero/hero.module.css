@@ -1,7 +1,9 @@
 /*
  * 1. Первый экран, «Conveyor Loom». Телефон: шапка, полоса стены, затем текст. От 1024 px: текст слева
- * (до 42 % ширины), стена справа (52 %), «крупный план» на стыке. Колонки двигает hero-wall.tsx через
- * общий ticker; без JS едет CSS-цикл ниже, при reduced motion стена стоит в одну копию.
+ * (до 42 % ширины), справа сцена (52 %): стена и «крупный план», привязанный к её левому нижнему углу.
+ * Высота первого экрана: окно под шапкой, а если текст выше окна, то по тексту (без пустой полосы снизу).
+ * Колонки двигает hero-wall.tsx через общий ticker; без JS едет CSS-цикл ниже, при reduced motion
+ * стена стоит в одну копию.
  */
 
 .hero {
@@ -56,14 +58,21 @@
   white-space: nowrap;
 }
 
-/* ---------- Стена ---------- */
+/* ---------- Сцена и стена ---------- */
+
+.stage {
+  order: 1;
+}
 
 .wall {
   --gap: 6px;
+  --shift-2: 20px;
+  --shift-3: -30px;
   position: relative;
-  order: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Колонка ровно в высоту стены: иначе её растягивают две копии кадров и нижнее затухание уходит за край. */
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--gap);
   height: 260px;
   padding-inline: var(--gutter);
@@ -73,15 +82,18 @@
 /* Маска затухания у колонок, а не у всей стены: кнопка паузы остаётся чёткой. */
 .wallColumn {
   min-width: 0;
+  min-height: 0;
   mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-repeat: no-repeat;
 }
 
-.wallColumn:nth-child(2) {
-  margin-top: 20px;
+/* Ступенька колонок сдвигает дорожку внутри колонки, сама колонка остаётся в высоту стены. */
+.wallColumn:nth-child(2) .wallTrack {
+  margin-top: var(--shift-2);
 }
 
-.wallColumn:nth-child(3) {
-  margin-top: -30px;
+.wallColumn:nth-child(3) .wallTrack {
+  margin-top: var(--shift-3);
 }
 
 /* Две одинаковые копии без зазора между ними: сдвиг на высоту одной копии (50 % дорожки) бесшовен. */
@@ -187,9 +199,12 @@
 }
 
 @media (min-width: 1024px) {
+  /* Содержимое в той же колонке, что и шапка (.shell, 1440 px): на мониторах шире текст начинается
+     вровень с логотипом, а стена кончается вровень с кнопкой «Написать». Фон остаётся во всю ширину. */
   .hero {
     display: block;
-    min-height: max(820px, calc(100svh - var(--header-h)));
+    min-height: calc(100svh - var(--header-h));
+    padding-inline: max(0px, calc((100% - 1440px) / 2));
   }
 
   .copy {
@@ -199,26 +214,27 @@
     width: 42%;
     min-height: inherit;
     align-content: center;
-    padding: var(--space-8) 0 var(--space-8) var(--gutter);
+    /* На коротких окнах (720 px и ниже) отступы сжимаются, чтобы текст и «крупный план» уместились в окно. */
+    padding: clamp(24px, 6svh, 64px) 0 clamp(24px, 6svh, 64px) var(--gutter);
+  }
+
+  /* Для absolute 100 % здесь ширина всего первого экрана, поэтому отступ и ширина считаются от колонки 1440 px. */
+  .stage {
+    position: absolute;
+    top: 96px;
+    right: max(0px, calc((100% - 1440px) / 2));
+    bottom: 0;
+    width: calc(0.52 * min(100%, 1440px));
   }
 
   .wall {
     --gap: 14px;
+    --shift-2: 40px;
+    --shift-3: -60px;
     position: absolute;
-    top: 96px;
-    right: 0;
-    bottom: 0;
-    width: 52%;
+    inset: 0;
     height: auto;
     padding-inline: 0 var(--gutter);
-  }
-
-  .wallColumn:nth-child(2) {
-    margin-top: 40px;
-  }
-
-  .wallColumn:nth-child(3) {
-    margin-top: -60px;
   }
 
   .wallPause {
@@ -226,14 +242,16 @@
     bottom: 20px;
   }
 
+  /* Левый нижний угол стены, навыпуск на 24 px: на любом мониторе одно и то же место, до текста остаётся
+     зазор (текст кончается на 42 % ширины, сцена начинается с 48 %). Ширина от сцены, а не от окна. */
   .callout {
     position: absolute;
-    left: calc(48% - 40px);
-    bottom: 70px;
+    left: -24px;
+    bottom: 56px;
     z-index: 3;
     display: grid;
     gap: 10px;
-    width: clamp(200px, 20vw, 300px);
+    width: clamp(200px, 30%, 280px);
     margin: 0;
     padding: 10px;
     background: var(--canvas);
@@ -311,5 +329,16 @@
 
   .wall img {
     transition: none;
+  }
+}
+
+/* Широкие мониторы: заголовок и вводный текст чуть крупнее, в колонке 1440 px остаются те же четыре строки. */
+@media (min-width: 1600px) {
+  .copy h1 {
+    font-size: clamp(4.5rem, 2.1rem + 2.4vw, 5rem);
+  }
+
+  .lead {
+    font-size: clamp(1.3125rem, 0.9rem + 0.4vw, 1.4375rem);
   }
 }

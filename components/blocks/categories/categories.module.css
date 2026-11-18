@@ -143,22 +143,6 @@
   -webkit-user-drag: none;
 }
 
-/* TEMP: обувь до утверждения кадра. */
-.tileText figure {
-  display: grid;
-  place-items: center;
-  background: var(--wine);
-}
-
-.tileWord {
-  color: var(--on-dark);
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 2.5rem;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1;
-}
-
 /* Подпись всегда читается: бумага 92 %, чернила. */
 .chip {
   position: absolute;
@@ -190,17 +174,14 @@
   user-select: none;
 }
 
+/* Все кадры одинаково яркие и насыщенные: центральная плитка выделяется только размером и рамкой. */
 .ribbon[data-ribbon="on"] .tile {
   transform: scale(0.9);
-  filter: saturate(0.7);
-  transition:
-    transform var(--dur-3) var(--ease-atelier),
-    filter var(--dur-3) var(--ease-atelier);
+  transition: transform var(--dur-3) var(--ease-atelier);
 }
 
 .ribbon[data-ribbon="on"] .tile[data-center] {
   transform: scale(1.06);
-  filter: none;
 }
 
 .ribbon[data-ribbon="on"] .tile[data-center]::after {

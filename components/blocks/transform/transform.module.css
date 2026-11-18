@@ -389,7 +389,9 @@
     align-items: center;
     gap: var(--gap);
     width: max-content;
-    padding-inline: var(--gutter);
+    /* Начало и конец ленты вровень с колонкой шапки (.shell, 1440 px): процент считается от ширины сцены,
+       а не ленты, поэтому на мониторах шире 1440 px заголовок стоит под логотипом. */
+    padding-inline: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
   }
 
   .intro {
