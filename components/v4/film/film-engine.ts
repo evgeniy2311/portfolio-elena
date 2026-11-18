@@ -87,6 +87,8 @@ export function mountFilm(options: FilmOptions) {
   let lastTick = 0;
   let onScreen = true;
   let lastP = "";
+  let captionTimer = 0;
+  let desiredCaption = "";
   let drawnIndex = -1;
   let drawnBlock = -1;
   // Размер блока в CSS px; 1 и меньше значит резкий кадр.
@@ -184,7 +186,13 @@ export function mountFilm(options: FilmOptions) {
 
   function setCaption() {
     const caption = target <= 0.25 ? "1" : target >= 0.26 && target <= 0.62 ? "2" : target >= 0.63 ? "3" : "none";
-    if (track.dataset.caption !== caption) track.dataset.caption = caption;
+    if (caption === desiredCaption) return;
+    desiredCaption = caption;
+    window.clearTimeout(captionTimer);
+    // Сначала гасим прежнюю подпись; новая включается только после завершения её ухода.
+    if (!track.dataset.caption && caption === "1") { track.dataset.caption = caption; return; }
+    track.dataset.caption = "none";
+    if (caption !== "none") captionTimer = window.setTimeout(() => { if (!destroyed && desiredCaption === caption) track.dataset.caption = caption; }, 192);
   }
 
   function apply() {
@@ -358,6 +366,8 @@ export function mountFilm(options: FilmOptions) {
     raf = 0;
     lastTick = 0;
     lastP = "";
+    window.clearTimeout(captionTimer);
+    desiredCaption = "";
     track.style.removeProperty("--p");
     delete track.dataset.caption;
   }

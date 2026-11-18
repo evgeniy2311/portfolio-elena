@@ -186,7 +186,7 @@
 .track:not([data-caption]) .rest,
 .track[data-caption="1"] .rest,
 .track[data-caption="2"] .cap2,
-.track[data-caption="3"] .cap3 { opacity:1; transition:opacity 900ms var(--ease) 160ms; }
+.track[data-caption="3"] .cap3 { opacity:1; transition:opacity 900ms var(--ease); }
 
 .label {
   margin: 0 0 8px;
