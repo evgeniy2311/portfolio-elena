@@ -1,5 +1,8 @@
 .frame { position:relative; overflow:hidden; aspect-ratio:3/4; background:var(--bg); }
-.image { width:100%; height:100%; object-fit:cover; }
+.frame :global(picture.photo) { display:contents; }
+.image { display:block; max-width:100%; width:100%; height:100%; object-fit:cover; }
+.frame img[data-photo] { background-color:var(--bg); }
+.frame:has(img[data-failed]) { outline:1px solid var(--line); outline-offset:-1px; }
 .canvas { position:absolute; inset:0; width:100%; height:100%; opacity:0; image-rendering:pixelated; pointer-events:none; }
 
 @media (prefers-reduced-motion:reduce) { .canvas { display:none; } }

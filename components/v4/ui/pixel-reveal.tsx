@@ -45,6 +45,7 @@ export function PixelReveal({ image, alt, sizes, active, delay = 0, startAt, cla
     const enter = () => { if (motion.matches) return; if (img.complete) draw(); else img.addEventListener('load', draw, { once: true }); };
     const arm = () => {
       if (motion.matches || started || cancelled || failed) return;
+      if (img.hasAttribute('data-failed')) { fail(); return; }
       try {
         canvas = document.createElement('canvas'); canvas.className = styles.canvas; canvas.setAttribute('aria-hidden','true');
         ctx = canvas.getContext('2d'); if (!ctx) { fail(); return; }
