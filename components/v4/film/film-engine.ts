@@ -88,6 +88,7 @@ export function mountFilm(options: FilmOptions) {
   let onScreen = true;
   let lastP = "";
   let captionTimer = 0;
+  let captionRaf = 0;
   let desiredCaption = "";
   let drawnIndex = -1;
   let drawnBlock = -1;
@@ -189,10 +190,13 @@ export function mountFilm(options: FilmOptions) {
     if (caption === desiredCaption) return;
     desiredCaption = caption;
     window.clearTimeout(captionTimer);
+    cancelAnimationFrame(captionRaf);
     // Сначала гасим прежнюю подпись; новая включается только после завершения её ухода.
     if (!track.dataset.caption && caption === "1") { track.dataset.caption = caption; return; }
     track.dataset.caption = "none";
-    if (caption !== "none") captionTimer = window.setTimeout(() => { if (!destroyed && desiredCaption === caption) track.dataset.caption = caption; }, 192);
+    if (caption !== "none") captionRaf = requestAnimationFrame(() => {
+      captionTimer = window.setTimeout(() => { if (!destroyed && desiredCaption === caption) track.dataset.caption = caption; }, 192);
+    });
   }
 
   function apply() {
@@ -367,6 +371,7 @@ export function mountFilm(options: FilmOptions) {
     lastTick = 0;
     lastP = "";
     window.clearTimeout(captionTimer);
+    cancelAnimationFrame(captionRaf);
     desiredCaption = "";
     track.style.removeProperty("--p");
     delete track.dataset.caption;
