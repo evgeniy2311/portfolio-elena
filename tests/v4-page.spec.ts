@@ -50,3 +50,9 @@ for (const theme of ['journal','night']) {
  test(`${theme}: самостоятельный экран и ссылки`,async ({page})=>{await page.goto(`/lab/hero-${theme}`);await expect(page.locator('main#main')).toHaveCount(1);for(const [name,hash] of [['Работы','#works'],['Услуги и цены','#prices'],['Вопросы','#faq']] as const) await expect(page.getByRole('link',{name,exact:true})).toHaveAttribute('href',`/lab/v4-${theme}${hash}`);await expect(page.getByRole('link',{name:'Получить 2 кадра бесплатно'})).toHaveAttribute('href',`/lab/v4-${theme}#contact`);});
 }
 test('точные сообщения Telegram для всех кнопок',()=>{const messages={trial:'Здравствуйте! Хочу попробовать 2 бесплатных кадра. Пришлю фото вещи.',project:'Здравствуйте! Хочу обсудить проект. Расскажу про вещи и площадку.','pack-cover':'Здравствуйте! Хочу заказать 4 главных фото за 2 000 ₽. Пришлю фото вещи.','pack-10':'Здравствуйте! Хочу заказать воронку из 10 кадров за 3 500 ₽. Пришлю фото вещи.','pack-20':'Здравствуйте! Хочу заказать воронку из 20 кадров за 4 500 ₽. Пришлю фото вещи.'} as const;for(const [intent,message] of Object.entries(messages)) expect(new URL(telegramHref(intent as keyof typeof messages,'https://t.me/test_user')!).searchParams.get('text')).toBe(message)});
+test('типограф сохраняет текст и связывает слова и числа', async () => {
+ const { typography } = await import('../components/v4/ui/typography');
+ const raw='В доме и на улице, для вас: 2 000 ₽, 2 кадра, 10 кадров, 5+ лет, 3:4 для Ozon. Иногда или не так.';
+ const expected='В\u00a0доме и\u00a0на\u00a0улице, для\u00a0вас: 2\u00a0000\u00a0₽, 2\u00a0кадра, 10\u00a0кадров, 5+\u00a0лет, 3:4 для\u00a0Ozon. Иногда или не\u00a0так.';
+ expect(typography(raw)).toBe(expected); expect(typography(expected)).toBe(expected);
+});
