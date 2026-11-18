@@ -90,6 +90,7 @@ test('разделы доступны без JavaScript', async ({browser}) => {
 });
 test('линии сверки рисуются слева направо', async ({page}) => {
   await page.emulateMedia({reducedMotion:'no-preference'}); await page.goto('/lab/v4-journal');
+  await page.locator('#steps').scrollIntoViewIfNeeded(); await expect(page.locator('#steps')).toHaveAttribute('data-steps-entered','true');
   const row = page.locator('#check h3').first().locator('../..'); await row.scrollIntoViewIfNeeded(); await page.waitForTimeout(1000);
   const values = await row.evaluate(async el => {
     const parent = el.parentElement!; const state = () => new DOMMatrixReadOnly(getComputedStyle(el, '::before').transform).a;
@@ -142,7 +143,7 @@ test('ошибка изображения шага не скрывает рам�
   await page.route('**/works/_r/beige-windbreaker/frame-12-*', route=>route.abort());
   await page.goto('/lab/v4-journal'); const image=page.locator('#steps [data-step-slot] img').nth(1); await image.scrollIntoViewIfNeeded();
   await expect(image).toHaveAttribute('data-failed',''); await page.waitForTimeout(1800);
-  expect(await image.locator('..').locator('..').locator('canvas').evaluate(c=>getComputedStyle(c).opacity)).toBe('0');
+  await expect(image.locator('..').locator('..').locator('canvas')).toHaveCount(0);
 });
 test('переход по якорю запускает сцену шагов', async ({page})=>{
   await page.goto('/lab/v4-journal#steps'); const section=page.locator('#steps'); await expect(section).toHaveAttribute('data-steps-entered','true'); await page.waitForTimeout(2500);
