@@ -1,33 +1,33 @@
 {
   "journal": {
     "count": 97,
-    "lqip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAYCAIAAAB4NzpmAAACTklEQVR42n1UzU4UQRCuqqnugR0WdsENajQqUVbl5Bt4UHw09Rl8ACXxZDx48eDRmJCAmoASV/6yQQUJCDs7213loZeZ2ZFYp+r66f7qq6rGn90tRAQAAFDVXK8KgkrhJURU1aHrn5zcBQohMlhYVfPgcn7Qi4sUFDS3c/mFAi2ojWMRcYPB0IiAgHkVdF4dyhFvdTZ+/dhjNuH6HF7Qz03DtN/vfnj7+d1rQQQYog0SdBqp+0xvTE/PtZqXm41kop6/Uw7jCumIqN4tvXoz8fLZvtju9Pz9ewuZ8yGsqK2cIyJxHH/rfH/+YmnNJdsn2ZPHTw8OfjNzhVjKyw3CzOsbG1OWviZXP/El7R3tdrvWmEqHqFwuIqrIysrq6cmfvpPUy+HhYWdzi43532uhY61WK45jVRmztlarBX+FEiofAEAVFu7eISLvdeAGrQszt9vtLMvKFBR9y0E659rtdm18nCLsZ9ns7Gx7/laapkQFeYhIeRMDTkTMskxUIoqc89ZakSpCACDAERMieO9FlAh7vRNjTeXeEEygw9k9w4DiPQBM1Sdmmo0hTeXBQwQADtMNCoCAiN77+mQ9SZLm1GR8c66zs6eqIXgE1P7eTmUmjbW7m1/E+fX1NeVkcXExMFkeQ9YKBgBQPT4+vXHtSqM+3rx4vZ95RNTRHeHRLFAAIjw46vH2LpOkMBbHsTGG2SIUXw6Vly9U3Ouljx4+eL+8uvxxLUlqSBRFDAACUoAq/1xlcc5HETGziOT7XTCZ96SSbAwDqPd+ZBXPyPsLWnWBlKPHR4cAAAAASUVORK5CYII=",
+    "lqip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAYCAIAAAB4NzpmAAACl0lEQVR42k1UTWsUQRSs6u6Z2eyuGzXGiIiCGKOiJ/+AB/HjX3nwV3gVQbwIgifBq17UoGj8XpVIUJLoqtnsTGa6PHT37DbD0MO896q6Xr3maLSJuAgJJABIIiiABASApKQ20kBIXwLTmyQIpp9CyFF85EAwQAUUABLjLmLDMGbGYJgWSpAAAoFdXhQuy0KyJECJb6wT90QLK+vct+HHzZ8/nHMtPajlBAOSBMhESACrstx4+uj14wcyNlVkyxCGDm0ZxZKE5g8snFxa2K7Qm+uPJru0iVMCdK3oaoX29d37D3v3bm35bOPg8qWLF6q6BuPRCEIys+LLqyjyz5+Gd27febvX+fpncvPGze3tbecyhSMySdIKJUCSy9zauw/zuXk/d+yVXdJ4tL6xkeVZ6AoVSZnYZIAgSXmtrq7u7Pwt66Zqml+jX8Phl8xlkmZ1MeCMSyAJhxcPF0VH8p1O0e/2GTDQWkAK7ebUNZD8+fPnnDGNV7VXLS4eOnt2pSorBsMmLaMnQ68NWdf1mXNn5rpdY01ZlktHlk6vrEwmE2MsOW24I6fugkCyKisvb8mmbvKi8N5HHlMhYUi2gAJI1k0j7621O+NxnmckQSp1W9HKgpKUYfmmETgY9BcX9keYGaCgpGtVFEGiaZr5waDf7x2cH3SWTw3XfwQK07miAHD0ZysKG3zjfZbn3798UO3X1t4o6169fq0qS7YaAJqiTb0MCP/+jU+eOL5/X/fA0ROTai/eDymM0cqBcJxDGcOt0dh9W7fG77Ioik6e587ZhDQ73QrTLZC7u5PLl688efbi+cs3/V7PGmOtTSFRTP7+vUnD6YSnMa6b2lrrrPPy8sKsAOEKksT2wovdQ55lkuqmbqslD4rAf+wRfV2MW7xKAAAAAElFTkSuQmCC",
     "sets": [
       {
-        "dir": "/v4/hero-journal-v2/m",
-        "width": 540,
-        "height": 720
+        "dir": "/v4/hero-journal-v3/m",
+        "width": 720,
+        "height": 960
       },
       {
-        "dir": "/v4/hero-journal-v2/d",
-        "width": 816,
-        "height": 1088
+        "dir": "/v4/hero-journal-v3/d",
+        "width": 1080,
+        "height": 1440
       }
     ]
   },
   "night": {
     "count": 97,
-    "lqip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAYCAIAAAB4NzpmAAACiElEQVR42l1UzY4TRxis+rrHnhnD2qv1ZgHlEiTgxIUzJw7wDLlxINxzyz0Pk0eJkACJH4WwSCASWIR3F3Cwd4093ZVD94zNtuYw6u76ur7qqub5c0OSAARBIJl/jHlKAEBSEgAaCRoASYISGEQaCU8yF5XSvKKiouVdXcnYlYSZbRYC80fQg8j1ovIsSbIJ0ey7czbZZpIkzQyC0QDEqNHwXOEdUh0jyTV/oyv7VZpIYBoVVQ0Gv9//OSxmf/076TmnjTPTHhOU6BJMqgmaHB03moPh28kJiNRw16EkV5ZVy1yJ92BQ3b9778rNw/4IWF3+591bM7dmCAryGSMBcM5Np9M7t2/99usvz17/Mb5hP+3svnj5dDqdee8TL0k0WqcPScVI2o+X9t5/eFvp+unni5PJu0Fdx9QYO5lpCZNOjFF1Xe+Nh1+mn0MTT08Ws/nX0XCg2ErdUrVsnoQ2LpfL7Z3d8c64aVa9Xu/a1Ss/7I6bEMhWTKK9t+QMkmATwsNHT5rVMoRQlv356eLF/ut+r1AngQDAOr8qSpB39ueDx/99nTln/bLcf/Xm4ODQex9D7ASHYCRTAUkEYlRdV857kYvFKQDnXSuYmDnBZ4lSTAQIkEIIBJbfllFKLUmt+iAAS3+KgloHeF8U/vDoy/sPEwgxau1m5vxZppuvBUXhj44/LZfNwcfD53/vV2UPWidjnYOt86OMSWEjQggX9saDetDrO2/u6fP9olesbZnCPBxun01Uigm0Wq2aEMt+P8aYnwkgPRx+jdkweF1V5mw+nxUFFVt6Gxm3zpDdGsnZfJ4uJoQo6GxpgVtbo0QgP0wt+MzW1HZaJZldkgY209ju6HruzCXpf5dLhudZnQ/vAAAAAElFTkSuQmCC",
+    "lqip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAYCAIAAAB4NzpmAAABvElEQVR42r2Uz4oTQRDGu6p7OjOduFlJQtigiKI5ehGfwIP4Bp4XEXwCb3tbH0wQRRFR8Q9ZkUViyGaT6CbzJ0l3dXlOZjbD7sG6//iqvvqq4EqtLi5eKC5V52IAcBnMOWK+IOaZd+s1pZDPQWVFh2u9CcHMkTGHzx5TFn/rn2opuVwNwHs/Pp2QTwD9apEKKFMDACKq1szT/Se375/oHeHdrf7vXwC4DZNSzuP40cMHLw6ez+Ph9c6N7s17L1+9yRZLKeWWJhkRr3Xag8GxkXez2d5o1Dcm8jlj1jAibyLTbtT/nv1xjtJ0kcTz3Z0qe4YtGACsrL3aaDWaTXJOa93t3mm1mo5IrG9/EyPn3r3/6OyKyEVhJUmz772fWgcbC8xZJPH12w+zWYyIlTDs/TgeDMc6UCUYs6iaSCrFAFmWsmCJmI9KYbiYiEDAammZRWG+VE6NpVSBUv2T0XQ6ESy4NMrMrJQcT6ZLawfD8eevvSjUglnkWNi4bgCw1nb22pGJtMJAqU9fjoJAbnQK+acAAIDo2ZN1jqiidflsQgjvfTUKATFNUqVUoSVY+A7iOEFERGRffKbwXz/XPzgT13U9ns6ZAAAAAElFTkSuQmCC",
     "sets": [
       {
-        "dir": "/v4/hero-night-v2/m",
-        "width": 540,
-        "height": 720
+        "dir": "/v4/hero-night-v3/m",
+        "width": 720,
+        "height": 960
       },
       {
-        "dir": "/v4/hero-night-v2/d",
-        "width": 816,
-        "height": 1088
+        "dir": "/v4/hero-night-v3/d",
+        "width": 1080,
+        "height": 1440
       }
     ]
   }
