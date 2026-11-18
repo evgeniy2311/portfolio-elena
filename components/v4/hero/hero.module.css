@@ -12,7 +12,7 @@
   --t-react: 160ms;
   --t-appear: 900ms;
   --radius-button: 2px;
-  --header-h: 64px;
+  --header-h: 56px;
   --m: 16px;
 
   position: relative;
@@ -59,9 +59,10 @@
   --name-font: var(--font-v4-name-night), system-ui, sans-serif;
   --name-weight: 700;
   --name-tracking: 0;
-  --name-wdth-desktop: "wdth" 150;
+  /* Ось ширины 72 (не 105-125 из задания): при 105 буквы на 1440 всего 82 px, а нужно не меньше 105. */
+  --name-wdth-desktop: "wdth" 72;
   --name-wdth-phone: "wdth" 100;
-  --fit-desktop: 0.0686;
+  --fit-desktop: 0.1147;
   --fit-line-1: 0.2226;
   --fit-line-2: 0.1555;
 }
@@ -77,19 +78,21 @@
   background: #0d0d10;
 }
 
-/* Сцена: дорожка (длина прокрутки) и липкий экран. Механику задаёт film.module.css. */
+/* Сцена: дорожка (длина прокрутки) и липкий экран. Механику задаёт film.module.css.
+   Длина прокрутки (путь = дорожка минус экран) постоянная: 2250 px хватает, чтобы колесом шагами по 120 px
+   каждая подпись читалась целиком не меньше четырёх шагов подряд (окно подписи 0,22 пути). */
 .track.track {
-  height: calc(2.5 * 100svh);
+  height: calc(100svh + 2250px);
 }
 
 .stage {
   container-type: inline-size;
   --m: 16px;
   --scale-from: 0.78;
-  /* Телефон: имя сверху, под ним кадр фильма до нижнего края; подпись и кнопка лежат на кадре (с подложкой). */
+  /* Телефон и планшет в портрете: сверху вниз шапка, окно фильма, панель. Окно занимает всё, что осталось от панели. */
   display: flex;
   flex-direction: column;
-  padding-top: calc(var(--header-h) + 16px);
+  padding-top: var(--header-h);
 }
 
 .sr {
@@ -101,13 +104,16 @@
   white-space: nowrap;
 }
 
-/* Рамка фильма на телефоне: от имени до нижнего края экрана и во всю ширину. */
+/* Окно фильма на телефоне: от шапки до панели, во всю ширину, без полей. Растёт от нижней середины (s0 считает HeroFit). */
 .frame.frame {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
-  margin-top: 16px;
-  z-index: 0;
+  margin: 0;
+  z-index: 2;
+  transform-origin: 50% 100%;
+  transform: scale(calc(var(--s0, 0.78) + (1 - var(--s0, 0.78)) * clamp(0, var(--p, 0) / 0.25, 1)));
+  will-change: transform;
 }
 
 /* Шапка */
@@ -158,15 +164,17 @@
   outline-offset: 3px;
 }
 
-/* Имя */
+/* Имя: лежит под окном фильма сразу под шапкой, окно вырастает и закрывает пространство под ним. */
 .name {
-  position: relative;
-  order: -1;
-  z-index: 2;
+  position: absolute;
+  top: var(--header-h);
+  left: var(--m);
+  right: var(--m);
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0 var(--m);
+  margin: 0;
   font-family: var(--name-font);
   font-weight: var(--name-weight);
   font-variation-settings: var(--name-wdth-phone);
@@ -186,11 +194,11 @@
 }
 
 .nameL {
-  font-size: calc((100cqw - 2 * var(--m)) * var(--fit-line-1));
+  font-size: calc((100cqw - 2 * var(--m)) * var(--fit-line-1) * var(--name-k, 1));
 }
 
 .nameR {
-  font-size: calc((100cqw - 2 * var(--m)) * var(--fit-line-2));
+  font-size: calc((100cqw - 2 * var(--m)) * var(--fit-line-2) * var(--name-k, 1));
 }
 
 /* Движение имени: половины уезжают в стороны (6vw) и гаснут к 0,25 прокрутки сцены. */
@@ -208,30 +216,15 @@
   transform: translate3d(calc(6vw * var(--k)), 0, 0);
 }
 
-/* Нижний блок: подпись, кнопка, примечание; на телефоне идёт колонкой снизу. */
+/* Панель внизу: сплошной фон, три подписи в одной ячейке сетки (высота панели постоянная), кнопка, строка под кнопкой. */
 .dock {
-  position: absolute;
-  left: var(--m);
-  right: var(--m);
-  bottom: 16px;
+  position: relative;
   z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-}
-
-/* Подложка под текстом на телефоне: растёт вместе с текстом (запас 96 px сверху), от 0 до 88 % цвета темы.
-   Верхней подложки нет: имя лежит на фоне, не на кадре. */
-.dock::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -96px;
-  right: calc(-1 * var(--m));
-  bottom: -16px;
-  left: calc(-1 * var(--m));
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 96px);
-  pointer-events: none;
+  gap: 16px;
+  padding: 24px var(--m) calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
 }
 
 .left {
@@ -312,6 +305,10 @@
   text-wrap: balance;
 }
 
+.line {
+  display: block;
+}
+
 .capSmall {
   margin: 0;
   color: var(--ink-2);
@@ -355,13 +352,23 @@
   text-wrap: balance;
 }
 
-.note {
-  margin: -8px 0 0;
+.note,
+.noteIn {
+  margin: 0;
   color: var(--ink-2);
   font-family: var(--font-v4-mono), ui-monospace, monospace;
   font-size: 12px;
   line-height: 1.3;
   text-wrap: balance;
+}
+
+.noteIn {
+  margin-top: 12px;
+}
+
+/* Подпись у кадра: на телефоне последняя строка первой подписи, на компьютере отдельно у рамки. */
+.note {
+  display: none;
 }
 
 @media (hover: hover) {
@@ -397,14 +404,44 @@
   display: none;
 }
 
+/* Планшет в портрете (600 px и шире): имя в одну строку; на телефоне уже 600 px оно в две. */
+@media (min-width: 600px) {
+  .name {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0;
+    font-variation-settings: var(--name-wdth-desktop);
+  }
+
+  .nameL,
+  .nameR {
+    font-size: clamp(64px, calc((100cqw - 2 * var(--m)) * var(--fit-desktop)), 236px);
+  }
+}
+
+/* Без движения и без JavaScript на телефоне: имя, затем первый кадр картинкой 3:4 во всю ширину, затем тексты потоком. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .name {
+    position: relative;
+    inset: auto;
+    order: -1;
+    margin: 16px var(--m) 0;
+  }
+
+  .frame.frame {
+    flex: none;
+    margin-top: 16px;
+    aspect-ratio: 3 / 4;
+    transform: none;
+    will-change: auto;
+  }
+}
+
 /* Компьютер: от 1024 px по ширине и от 600 px по высоте. */
 @media (min-width: 1024px) and (min-height: 600px) {
   .root {
     --m: clamp(24px, 3.4vw, 64px);
-  }
-
-  .track.track {
-    height: calc(3.5 * 100svh);
   }
 
   .stage {
@@ -416,10 +453,12 @@
     /* Ширина боковой колонки: до рамки в её полном размере остаётся зазор 48 px. */
     --col: min(400px, calc((100cqw - var(--fw)) / 2 - var(--m) - 48px));
     --frame-top: 96px;
+    /* Ширина подписей: до рамки в её полном размере остаётся зазор 24 px. */
+    --capw: calc((100cqw - var(--fw)) / 2 - var(--m) - 24px);
   }
 
-  .dock::before {
-    display: none;
+  .root {
+    --header-h: 64px;
   }
 
   .header {
@@ -481,6 +520,7 @@
     width: var(--fw);
     height: var(--fh);
     z-index: 2;
+    transform-origin: 50% 50%;
     transform: scale(calc(var(--scale-from) + (1 - var(--scale-from)) * var(--p, 0)));
     will-change: transform;
   }
@@ -494,11 +534,20 @@
     position: absolute;
     bottom: 48px;
     z-index: 3;
+  }
+
+  .right {
     width: var(--col);
   }
 
   .left {
     left: var(--m);
+    width: var(--capw);
+    container: caps / inline-size;
+  }
+
+  .noteIn {
+    display: none;
   }
 
   .right {
@@ -527,6 +576,7 @@
 
   /* Подпись у кадра: под рамкой, по её правому краю в состоянии покоя (рамка ещё в масштабе 0,78). */
   .note {
+    display: block;
     position: absolute;
     z-index: 3;
     margin: 0;
@@ -537,10 +587,14 @@
   }
 }
 
-@media (min-width: 1280px) and (min-height: 600px) {
+/* Крупные строки подписей: 56 px, если «Каждая деталь» умещается в одну строку (ширина колонки подписей от 400 px,
+   на 1440x900 это 404 px), иначе 32 px. Ширину колонки задаёт --capw, поэтому решает запрос по контейнеру,
+   а не по окну: так учитывается и высота экрана (рамка растёт вместе с ней). */
+@container caps (min-width: 400px) {
   .capBig {
     font-size: 56px;
     line-height: 1.05;
+    letter-spacing: -0.02em;
   }
 }
 

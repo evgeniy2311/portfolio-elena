@@ -2,6 +2,7 @@ import { Film } from "@/components/v4/film/film";
 import { ContactLink } from "@/components/ui/contact-link";
 import media from "@/lib/v4/hero-media.json";
 import { withBase } from "@/lib/media-path";
+import { HeroFit } from "./hero-fit";
 import styles from "./hero.module.css";
 
 export type HeroTheme = "journal" | "night";
@@ -26,7 +27,7 @@ export function Hero({ theme, fontClassName }: Props) {
         sets={sets}
         lqip={set.lqip}
         intro
-        focus={{ x: 0.5, y: 0.1 }}
+        focus={{ x: 0.5, y: 0.42 }}
         alt=""
         className={styles.track}
         stageClassName={styles.stage}
@@ -50,6 +51,7 @@ export function Hero({ theme, fontClassName }: Props) {
           <span className={styles.sr}>: fashion-визуал для&nbsp;карточек Wildberries и&nbsp;Ozon</span>
         </h1>
 
+        <HeroFit />
 
         <div className={styles.dock}>
           <div className={styles.left}>
@@ -63,13 +65,17 @@ export function Hero({ theme, fontClassName }: Props) {
                 <li>5+&nbsp;лет</li>
                 <li>1000+&nbsp;воронок</li>
               </ul>
+              {/* Телефон: строка про фильм последняя в первой подписи; на компьютере она стоит у рамки (.note ниже). */}
+              <p className={styles.noteIn}>Фильм создан нейросетью. Так&nbsp;же я&nbsp;делаю кадры для&nbsp;ваших карточек.</p>
             </div>
             <div className={`${styles.block} ${styles.cap} ${styles.cap2}`}>
               <p className={styles.capBig}>Поза. Ракурс. Свет.</p>
               <p className={styles.capSmall}>Слежу за&nbsp;модой каждый день и&nbsp;знаю, как показать вещь, чтобы её захотели примерить.</p>
             </div>
             <div className={`${styles.block} ${styles.cap} ${styles.cap3}`}>
-              <p className={styles.capBig}>Каждая деталь на&nbsp;месте.</p>
+              <p className={styles.capBig}>
+                <span className={styles.line}>Каждая деталь</span> <span className={styles.line}>на&nbsp;месте.</span>
+              </p>
               <p className={styles.capSmall}>Пуговицы, швы, длина, фактура. Нейросеть ошибается, я&nbsp;сверяю каждый кадр с&nbsp;вашей вещью.</p>
             </div>
           </div>
@@ -81,7 +87,7 @@ export function Hero({ theme, fontClassName }: Props) {
             <p className={styles.small}>Пришлите фото вещи в&nbsp;Telegram. Не&nbsp;подойдёт: ничего не&nbsp;должны.</p>
           </div>
 
-          <p className={`${styles.note} ${styles.rest}`}>Фильм создан нейросетью. Так&nbsp;же я&nbsp;делаю кадры для&nbsp;ваших карточек.</p>
+          <p className={`${styles.note} ${styles.rest}`} aria-hidden="true">Фильм создан нейросетью. Так&nbsp;же я&nbsp;делаю кадры для&nbsp;ваших карточек.</p>
         </div>
       </Film>
 
@@ -92,7 +98,9 @@ export function Hero({ theme, fontClassName }: Props) {
           <p className={styles.capSmall}>Слежу за&nbsp;модой каждый день и&nbsp;знаю, как показать вещь, чтобы её захотели примерить.</p>
         </div>
         <div>
-          <p className={styles.capBig}>Каждая деталь на&nbsp;месте.</p>
+          <p className={styles.capBig}>
+            <span className={styles.line}>Каждая деталь</span> <span className={styles.line}>на&nbsp;месте.</span>
+          </p>
           <p className={styles.capSmall}>Пуговицы, швы, длина, фактура. Нейросеть ошибается, я&nbsp;сверяю каждый кадр с&nbsp;вашей вещью.</p>
         </div>
       </div>
