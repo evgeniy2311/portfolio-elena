@@ -1,0 +1,3 @@
+.bar { position:fixed; z-index:40; bottom:0; left:0; right:0; padding:8px var(--m) calc(8px + env(safe-area-inset-bottom, 0px)); background:var(--bg); border-top:1px solid var(--line); }
+.bar a { width:100%; }
+@media (min-width:1024px) { .bar { display:none; } }

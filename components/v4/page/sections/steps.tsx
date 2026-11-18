@@ -1,0 +1,5 @@
+import { SectionHeader } from "../../ui/section-header";
+import { Label } from "../../ui/label";
+import styles from "./prices.module.css";
+const steps = [ ["Вы присылаете фото вещи", "2 или 3 фото: спереди, сзади и детали крупно. Напишите, для какой площадки вещь и кто её покупает."], ["Я делаю 2 кадра бесплатно", "Вы видите результат на своей вещи до оплаты. Не подойдёт: ничего не должны."], ["Собираю серию и сверяю", "Вместе выбираем сцены, образы и число кадров. Каждый кадр я сверяю с оригиналом и отдаю файлы 3:4 для Wildberries и Ozon."] ];
+export function Steps() { return <section id="steps" className={`${styles.section} ${styles.alt}`}><div className={styles.inner}><SectionHeader label="КАК РАБОТАЮ" title="От фото вещи до готовой воронки" /><div className={styles.steps}>{steps.map(([title, body], i) => <div key={title}><Label>ШАГ {i + 1}</Label><h3>{title}</h3><p>{body}</p></div>)}</div></div></section>; }

@@ -55,9 +55,12 @@ export const about: { photo: WorkImage } = {
 };
 
 /** Повод обращения: от него зависит готовое сообщение (copy.md «Готовые сообщения»). */
-export type ContactIntent = "trial" | "project" | "season" | "video" | "question";
+export type ContactIntent = "trial" | "project" | "season" | "video" | "question" | "pack-cover" | "pack-10" | "pack-20";
 
 export const intentMessages: Record<ContactIntent, string> = {
+  "pack-cover": "Здравствуйте! Хочу заказать 4 главных фото за 2 000 ₽. Пришлю фото вещи.",
+  "pack-10": "Здравствуйте! Хочу заказать воронку из 10 кадров за 3 500 ₽. Пришлю фото вещи.",
+  "pack-20": "Здравствуйте! Хочу заказать воронку из 20 кадров за 4 500 ₽. Пришлю фото вещи.",
   trial: "Здравствуйте! Хочу попробовать 2 бесплатных кадра. Пришлю фото вещи.",
   project: "Здравствуйте! Хочу обсудить проект. Расскажу про вещи и площадку.",
   season: "Здравствуйте! Готовим коллекцию к сезону, хотим обсудить объём и условия.",
