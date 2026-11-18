@@ -19,3 +19,11 @@ for (const theme of ['journal', 'night']) {
     expect(errors).toEqual([]);
   });
 }
+test('воронка заполняет три места на середине сцены', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto('/lab/v4-journal');
+  const funnel = page.locator('#funnel');
+  await expect(funnel).toHaveAttribute('data-enabled', 'true');
+  await funnel.evaluate(el => { const top = el.getBoundingClientRect().top + scrollY; window.scrollTo({ top: top + (el.clientHeight - el.firstElementChild!.clientHeight) * .55, behavior: 'instant' }); });
+  await expect(funnel.locator('[data-filled="true"]')).toHaveCount(3);
+});

@@ -15,8 +15,11 @@ export function Funnel() {
     const update = () => { raf = 0; setStep(filledSlots((scrollY - top) / travel)); };
     const scroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     const mode = () => { setEnabled(media.matches); measure(); scroll(); };
+    const observer = new ResizeObserver(() => { measure(); scroll(); });
+    if (track.current) observer.observe(track.current);
+    if (stage.current) observer.observe(stage.current);
     mode(); window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener('resize', mode); media.addEventListener('change', mode);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', scroll); window.removeEventListener('resize', mode); media.removeEventListener('change', mode); };
+    return () => { observer.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('scroll', scroll); window.removeEventListener('resize', mode); media.removeEventListener('change', mode); };
   }, []);
   return <section ref={track} id="funnel" className={styles.track} data-enabled={enabled || undefined}><div ref={stage} className={styles.stage}>
     <div className={styles.header}><SectionHeader label="ВОРОНКА КАРТОЧКИ" title="Одна вещь и пять кадров, у каждого своя задача" /><div className={styles.intro}><p>Покупательница листает карточку и ищет ответы. Какой цвет, как сидит, какая ткань, с чем носить. Поэтому в воронке каждый кадр отвечает на свой вопрос. Вот пять кадров из серии длинного бордового пальто.</p><div className={styles.quote}><Label>ЗАПРОС КЛИЕНТА</Label><p>«Пальто вместо 42 размера сделать 48–50 размера на худой девушке, оверсайз стиль.»</p></div></div></div>
