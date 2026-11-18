@@ -89,6 +89,11 @@ export function mountFilm(options: FilmOptions) {
   let lastTick = 0;
   let onScreen = true;
   let lastP = "";
+  let measuredWidth = window.innerWidth;
+  let lastScrollY = window.scrollY;
+  let lastScrollAt = 0;
+  let lastHashAt = 0;
+  let pointerDown = false;
   let captionTimer = 0;
   let captionRaf = 0;
   let desiredCaption = "";
@@ -234,6 +239,8 @@ export function mountFilm(options: FilmOptions) {
   }
 
   function onScroll() {
+    lastScrollY = window.scrollY;
+    lastScrollAt = performance.now();
     target = progressNow();
     setCaption();
     wake();
@@ -338,10 +345,16 @@ export function mountFilm(options: FilmOptions) {
 
   const resizeObserver = new ResizeObserver(() => {
     if (!armed) return;
-    const previousProgress = target;
+    const widthChanged = measuredWidth !== window.innerWidth;
+    measuredWidth = window.innerWidth;
+    // Берём реальную последнюю позицию, а не запаздывающий ход анимации.
+    const previousProgress = (lastScrollY - top) / travel;
+    const now = performance.now();
+    const mayRestore = widthChanged && onScreen && previousProgress > 0 && previousProgress < 1
+      && !pointerDown && Math.abs(window.scrollY - lastScrollY) < 1 && now - lastScrollAt >= 300 && now - lastHashAt >= 300;
     sizeCanvas();
     measure();
-    if (previousProgress > 0 && previousProgress < 1 && Math.abs(progressNow() - previousProgress) > 0.001) {
+    if (mayRestore && Math.abs(progressNow() - previousProgress) > 0.001) {
       window.scrollTo({ top: top + previousProgress * travel, behavior: "instant" });
     }
     target = progressNow();
@@ -349,6 +362,9 @@ export function mountFilm(options: FilmOptions) {
     draw(true);
     wake();
   });
+  const onHashChange = () => { lastHashAt = performance.now(); };
+  const onPointerDown = () => { pointerDown = true; };
+  const onPointerUp = () => { pointerDown = false; };
 
   const viewObserver = new IntersectionObserver(
     (entries) => {
@@ -364,10 +380,17 @@ export function mountFilm(options: FilmOptions) {
     stage.setAttribute("data-film", "on");
     sizeCanvas();
     measure();
+    measuredWidth = window.innerWidth;
+    lastScrollY = window.scrollY;
     target = progressNow();
     shown = target;
     if (!set) startLoading();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onPointerUp, { passive: true });
+    window.addEventListener("blur", onPointerUp);
     resizeObserver.observe(canvas);
     resizeObserver.observe(track);
     resizeObserver.observe(document.body);
@@ -382,6 +405,12 @@ export function mountFilm(options: FilmOptions) {
     stage.removeAttribute("data-film-ready");
     stage.removeAttribute("data-film-failed");
     window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("hashchange", onHashChange);
+    window.removeEventListener("pointerdown", onPointerDown);
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerUp);
+    window.removeEventListener("blur", onPointerUp);
+    pointerDown = false;
     resizeObserver.disconnect();
     viewObserver.disconnect();
     if (raf) cancelAnimationFrame(raf);
