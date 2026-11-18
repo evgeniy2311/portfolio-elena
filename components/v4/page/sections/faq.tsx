@@ -1,3 +1,5 @@
+import { typography } from "../../ui/typography";
+import gridStyles from "../../theme/grid.module.css";
 import { Reveal } from "../../ui/reveal";
 import { SectionHeader } from "../../ui/section-header";
 import styles from "./prices.module.css";
@@ -10,4 +12,4 @@ const items = [
 ["Сколько ждать?", "Срок назову сразу, как увижу вещь и задачу."],
 ["Сколько правок входит?", "Если деталь не совпала с оригиналом, переделываю. Об остальных правках договоримся до начала работы."],
 ["Можно поменять модель, цвет или фон?", "Да. Модель под вашу аудиторию, новый цвет вещи, город, интерьер или студия."] ];
-export function Faq() { return <section id="faq" className={`${styles.section} ${styles.alt}`}><Reveal stagger><div className={`${styles.inner} ${styles.faq}`}><SectionHeader label="ВОПРОСЫ" title="Что спрашивают перед заказом" /><div>{items.map(([question, answer]) => <details data-v4-reveal key={question}><summary>{question}<span aria-hidden="true" /></summary><p>{answer}</p></details>)}</div></div></Reveal></section>; }
+export function Faq() { return <section id="faq" className={`${styles.section} ${styles.alt}`}><Reveal stagger><div className={`${styles.inner} ${gridStyles.grid} ${styles.faq}`}><SectionHeader label="ВОПРОСЫ" title="Что спрашивают перед заказом" /><div>{items.map(([question, answer]) => <details data-v4-reveal key={question}><summary>{typography(question)}<span aria-hidden="true" /></summary><p>{typography(answer)}</p></details>)}</div></div></Reveal></section>; }

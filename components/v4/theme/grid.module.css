@@ -1,3 +1,3 @@
 /* Общая сетка: импортируйте grid, затем задавайте grid-column: 1 / 5, 6 / 13 и т. д.; до 1024 px блоки идут обычным потоком. */
-@media (min-width:1024px) { .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:16px; } }
-@media (min-width:1280px) { .grid { column-gap:24px; } }
+@media (min-width:1024px) { .grid.grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:16px; } }
+@media (min-width:1280px) { .grid.grid { column-gap:24px; } }

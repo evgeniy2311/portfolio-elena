@@ -1,3 +1,4 @@
+import { typography } from "@/components/v4/ui/typography";
 import { Film } from "@/components/v4/film/film";
 import { ContactLink } from "@/components/ui/contact-link";
 import media from "@/lib/v4/hero-media.json";
@@ -46,21 +47,20 @@ export function Hero({ theme, fontClassName, embedded = false }: Props) {
         frameClassName={styles.frame}
       >
         {!embedded && <header className={styles.header}>
-          <span className={styles.wordmark}>Елена Бадьина</span>
+          <span className={styles.wordmark}>{typography("Елена Бадьина")}</span>
           <nav className={styles.nav} aria-label="Основная">
-            <a href={embedded ? "#works" : withBase(`/lab/v4-${theme}#works`)}>Работы</a>
-            <a href={embedded ? "#prices" : withBase(`/lab/v4-${theme}#prices`)}>Услуги и&nbsp;цены</a>
-            <a href={embedded ? "#faq" : withBase(`/lab/v4-${theme}#faq`)}>Вопросы</a>
+            <a href={embedded ? "#works" : withBase(`/lab/v4-${theme}#works`)}>{typography("Работы")}</a>
+            <a href={embedded ? "#prices" : withBase(`/lab/v4-${theme}#prices`)}>{typography("Услуги и цены")}</a>
+            <a href={embedded ? "#faq" : withBase(`/lab/v4-${theme}#faq`)}>{typography("Вопросы")}</a>
           </nav>
           <HeroContact embedded={embedded} theme={theme} intent="project" className={styles.headerButton}>
-            Написать
-          </HeroContact>
+            {typography("Написать")}</HeroContact>
         </header>}
 
         <h1 className={styles.name}>
-          <span className={styles.nameL}>Елена</span> <span className={styles.nameR}>Бадьина</span>
+          <span className={styles.nameL}>{typography("Елена")}</span> <span className={styles.nameR}>{typography("Бадьина")}</span>
           {/* Полный заголовок для программ чтения: метка ниже на экране дублирует его часть. */}
-          <span className={styles.sr}>: fashion-визуал для&nbsp;карточек Wildberries и&nbsp;Ozon</span>
+          <span className={styles.sr}>{typography(": fashion-визуал для карточек Wildberries и Ozon")}</span>
         </h1>
 
         <HeroFit />
@@ -69,56 +69,54 @@ export function Hero({ theme, fontClassName, embedded = false }: Props) {
           <div className={styles.left}>
             <div className={`${styles.block} ${styles.rest}`}>
               <p className={styles.label} aria-hidden="true">
-                Fashion-визуал для&nbsp;Wildberries и&nbsp;Ozon
-              </p>
-              <p className={styles.offer}>Главные фото для&nbsp;теста CTR, воронки карточек и&nbsp;нейросъёмка одежды на&nbsp;модели.</p>
+                {typography("Fashion-визуал для Wildberries и Ozon")}</p>
+              <p className={styles.offer}>{typography("Главные фото для теста CTR, воронки карточек и нейросъёмка одежды на модели.")}</p>
               <ul className={styles.facts}>
-                <li>только fashion</li>
-                <li>5+&nbsp;лет</li>
-                <li>1000+&nbsp;воронок</li>
+                <li>{typography("только fashion")}</li>
+                <li>{typography("5+ лет")}</li>
+                <li>{typography("1000+ воронок")}</li>
               </ul>
               {/* Телефон: строка про фильм последняя в первой подписи; на компьютере она стоит у рамки (.note ниже). */}
-              <p className={styles.noteIn}>Фильм создан нейросетью. Так&nbsp;же я&nbsp;делаю кадры для&nbsp;ваших карточек.</p>
+              <p className={styles.noteIn}>{typography("Фильм создан нейросетью. Так же я делаю кадры для ваших карточек.")}</p>
             </div>
             <div className={`${styles.block} ${styles.cap} ${styles.cap2}`}>
-              <p className={styles.capBig}>Поза. Ракурс. Свет.</p>
-              <p className={styles.capSmall}>Слежу за&nbsp;модой каждый день и&nbsp;знаю, как показать вещь, чтобы её захотели примерить.</p>
+              <p className={styles.capBig}>{typography("Поза. Ракурс. Свет.")}</p>
+              <p className={styles.capSmall}>{typography("Слежу за модой каждый день и знаю, как показать вещь, чтобы её захотели примерить.")}</p>
             </div>
             <div className={`${styles.block} ${styles.cap} ${styles.cap3}`}>
               <p className={styles.capBig}>
-                <span className={styles.line}>Каждая деталь</span> <span className={styles.line}>на&nbsp;месте.</span>
+                <span className={styles.line}>{typography("Каждая деталь")}</span> <span className={styles.line}>{typography("на месте.")}</span>
               </p>
-              <p className={styles.capSmall}>Пуговицы, швы, длина, фактура. Нейросеть ошибается, я&nbsp;сверяю каждый кадр с&nbsp;вашей вещью.</p>
+              <p className={styles.capSmall}>{typography("Пуговицы, швы, длина, фактура. Нейросеть ошибается, я сверяю каждый кадр с вашей вещью.")}</p>
             </div>
           </div>
 
           <div className={styles.right}>
             <HeroContact embedded={embedded} theme={theme} intent="trial" className={styles.button}>
-              Получить 2&nbsp;кадра бесплатно
-            </HeroContact>
-            <p className={styles.small}>Пришлите фото вещи в&nbsp;Telegram. Не&nbsp;подойдёт: ничего не&nbsp;должны.</p>
+              {typography("Получить 2 кадра бесплатно")}</HeroContact>
+            <p className={styles.small}>{typography("Пришлите фото вещи в Telegram. Не подойдёт: ничего не должны.")}</p>
           </div>
 
-          <p className={`${styles.note} ${styles.rest}`} aria-hidden="true">Фильм создан нейросетью. Так&nbsp;же я&nbsp;делаю кадры для&nbsp;ваших карточек.</p>
+          <p className={`${styles.note} ${styles.rest}`} aria-hidden="true">{typography("Фильм создан нейросетью. Так же я делаю кадры для ваших карточек.")}</p>
         </div>
       </Film>
 
       {/* Без движения и без JavaScript подписи 2 и 3 идут обычными абзацами (внутри сцены они скрыты). */}
       <div className={styles.fallback}>
         <div>
-          <p className={styles.capBig}>Поза. Ракурс. Свет.</p>
-          <p className={styles.capSmall}>Слежу за&nbsp;модой каждый день и&nbsp;знаю, как показать вещь, чтобы её захотели примерить.</p>
+          <p className={styles.capBig}>{typography("Поза. Ракурс. Свет.")}</p>
+          <p className={styles.capSmall}>{typography("Слежу за модой каждый день и знаю, как показать вещь, чтобы её захотели примерить.")}</p>
         </div>
         <div>
           <p className={styles.capBig}>
-            <span className={styles.line}>Каждая деталь</span> <span className={styles.line}>на&nbsp;месте.</span>
+            <span className={styles.line}>{typography("Каждая деталь")}</span> <span className={styles.line}>{typography("на месте.")}</span>
           </p>
-          <p className={styles.capSmall}>Пуговицы, швы, длина, фактура. Нейросеть ошибается, я&nbsp;сверяю каждый кадр с&nbsp;вашей вещью.</p>
+          <p className={styles.capSmall}>{typography("Пуговицы, швы, длина, фактура. Нейросеть ошибается, я сверяю каждый кадр с вашей вещью.")}</p>
         </div>
       </div>
 
       {!embedded && <section className={styles.next} id="works">
-        <p className={styles.nextText}>Дальше: работы</p>
+        <p className={styles.nextText}>{typography("Дальше: работы")}</p>
       </section>}
     </div>
   );

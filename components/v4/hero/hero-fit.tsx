@@ -31,7 +31,11 @@ export function HeroFit({ footer = false }: { footer?: boolean } = {}) {
         const ratio = Math.min(1, name.clientWidth / needed);
         if (ratio < 1) lines.forEach(line => { line.style.fontSize = `${parseFloat(getComputedStyle(line).fontSize) * ratio}px`; });
       };
-      compute(); const observer = new ResizeObserver(compute); observer.observe(root);
+      compute();
+      // Подгоняем только при смене ширины: изменение высоты от шрифта не должно запускать цикл пересчёта.
+      let previousWidth = root.clientWidth;
+      const observer = new ResizeObserver(() => { const width = root.clientWidth; if (width !== previousWidth) { previousWidth = width; compute(); } });
+      observer.observe(root);
       document.fonts?.ready.then(compute); return () => observer.disconnect();
     }
     const root = marker.current?.closest<HTMLElement>(`.${styles.root}`);

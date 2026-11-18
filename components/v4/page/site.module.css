@@ -4,3 +4,6 @@
 .section { padding:64px var(--m); border-top:1px solid var(--line); }
 .alternate { background:var(--bg-2); }
 @media (min-width:1024px) { .section { padding-block:128px; } }
+
+/* Нижняя полоса не перекрывает последние строки разделов на телефоне. */
+@media (max-width:1023px) { .page :global(section[id]:not(#contact)) { padding-bottom:96px; } }
