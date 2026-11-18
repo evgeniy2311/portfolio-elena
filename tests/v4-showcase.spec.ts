@@ -27,3 +27,24 @@ test('воронка заполняет три места на середине 
   await funnel.evaluate(el => { const top = el.getBoundingClientRect().top + scrollY; window.scrollTo({ top: top + (el.clientHeight - el.firstElementChild!.clientHeight) * .55, behavior: 'instant' }); });
   await expect(funnel.locator('[data-filled="true"]')).toHaveCount(3);
 });
+test('сцена по центру и подписи не длиннее двух строк', async ({ page }) => {
+  for (const [width,height] of [[1024,600],[1280,900],[1440,900],[1920,1080]]) {
+    await page.setViewportSize({width,height}); await page.goto('/lab/v4-journal');
+    const funnel = page.locator('#funnel'); await expect(funnel).toHaveAttribute('data-enabled','true');
+    await funnel.evaluate(el => window.scrollTo({top:el.getBoundingClientRect().top + scrollY + (el.clientHeight - el.firstElementChild!.clientHeight) * .9, behavior:'instant'}));
+    const metrics = await funnel.evaluate(el => { const stage=el.firstElementChild!, header=stage.firstElementChild!, grid=stage.lastElementChild!; const h=header.getBoundingClientRect(), g=grid.getBoundingClientRect(); return { top:h.top-64,bottom:innerHeight-g.bottom, lines:[...grid.querySelectorAll('[data-filled] > p:last-child')].map(p => { const e=p as HTMLElement, cs=getComputedStyle(e); return Math.round(e.getBoundingClientRect().height/parseFloat(cs.lineHeight)); }) }; });
+    expect(Math.abs(metrics.top-metrics.bottom)).toBeLessThanOrEqual(8); expect(Math.max(...metrics.lines)).toBeLessThanOrEqual(2);
+  }
+});
+test('лента управляется клавиатурой', async ({ page }) => {
+  await page.setViewportSize({width:1440,height:900}); await page.goto('/lab/v4-journal');
+  const strip = page.locator('#works [tabindex="0"]'); const back = page.getByRole('button',{name:'Назад'}), forward = page.getByRole('button',{name:'Вперёд'});
+  await back.focus(); await expect(back).toBeFocused(); await page.keyboard.press('Tab'); await expect(forward).toBeFocused(); await page.keyboard.press('Tab'); await expect(strip).toBeFocused();
+  expect(await strip.evaluate(el => getComputedStyle(el).outlineWidth)).toBe('2px');
+  const before = await strip.evaluate(el => el.scrollLeft); await page.keyboard.press('ArrowRight'); await expect.poll(() => strip.evaluate(el => el.scrollLeft)).toBeGreaterThan(before);
+  await page.keyboard.press('Tab'); await expect(strip.locator('a').first()).toBeFocused();
+});
+test('кадр воронки на планшете не шире 478 пикселей', async ({page}) => {
+  await page.setViewportSize({width:768,height:1024}); await page.emulateMedia({reducedMotion:'reduce'}); await page.goto('/lab/v4-journal');
+  expect(await page.locator('#funnel img').first().evaluate(el => el.getBoundingClientRect().width)).toBeLessThanOrEqual(478);
+});
