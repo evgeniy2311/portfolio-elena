@@ -70,16 +70,70 @@ test('контактный кадр выбирает подходящий фай
 test('колонки не зависят от высоты и имя сохраняет зазоры при смене размеров',async({page})=>{await page.setViewportSize({width:1024,height:600});await page.goto('/lab/v4-journal');await page.evaluate(()=>document.fonts.ready);const widths=[];for(const height of [600,768]){await page.setViewportSize({width:1024,height});widths.push(await page.locator('[data-v4-hero] [class*="__left"]').evaluate(e=>e.getBoundingClientRect().width));const button=page.locator('[data-v4-hero] a[class*="__button"]');expect(await button.evaluate(e=>({wrap:getComputedStyle(e).whiteSpace,clip:e.scrollWidth>e.clientWidth}))).toEqual({wrap:'nowrap',clip:false})}expect(widths[0]).toBeCloseTo(widths[1],1);await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo({top:800,behavior:'instant'}));await page.setViewportSize({width:844,height:390});await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await expect.poll(()=>page.locator('[data-v4-hero] h1').evaluate(e=>{const f=e.parentElement!.querySelector('canvas')!.parentElement!;return f.getBoundingClientRect().top-e.getBoundingClientRect().bottom})).toBeGreaterThanOrEqual(24);});
 test('быстрые смены направления не показывают две подписи',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/lab/v4-journal');await page.waitForTimeout(1200);const max=await page.evaluate(()=>new Promise<number>(resolve=>{const track=document.querySelector('[data-v4-hero] section') as HTMLElement,blocks=[...document.querySelectorAll('[data-v4-hero] [class*="__left"] > [class*="__block"]')];const start=performance.now();let peak=0,last=-1;const tick=(now:number)=>{const elapsed=now-start,step=Math.floor(elapsed/80);if(step<8&&step!==last){last=step;const p=step%2?.68:.32;scrollTo({top:(track.offsetHeight-innerHeight)*p,behavior:'instant'})}peak=Math.max(peak,blocks.filter(e=>Number(getComputedStyle(e).opacity)>.001).length);if(elapsed<2200)requestAnimationFrame(tick);else resolve(peak)};requestAnimationFrame(tick)}));expect(max).toBeLessThanOrEqual(1)});
 for(const theme of ['journal','night']) test(`${theme}: самостоятельный экран при исключении canvas`,async({page})=>{await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(()=>{throw new Error('canvas denied')}) as typeof HTMLCanvasElement.prototype.getContext});await page.goto(`/lab/hero-${theme}`);await expect(page.locator('[data-film-fallback]')).toHaveCount(1);await expect(page.locator('[class*="__fallback"]')).toBeVisible()});
-for(const theme of ['journal','night']) test(`${theme}: имя не прыгает при поздней загрузке шрифта`,async({page})=>{
- await page.route(/\.woff2(?:\?|$)/,async route=>{await new Promise(r=>setTimeout(r,2300));await route.continue()});
- for(const width of [1440,390]){
-  await page.setViewportSize({width,height:width===390?844:900});await page.goto(`/lab/hero-${theme}`,{waitUntil:'domcontentloaded'});
-  const name=page.locator('h1');if(await page.evaluate(()=>performance.now())<1300) await expect(name).toHaveCSS('opacity','0');
-  const samples:{opacity:number;boxes:number[][]}[]=[];
-  for(let step=0;step<=30;step++){samples.push(await name.evaluate(h=>({opacity:Number(getComputedStyle(h).opacity),boxes:[...h.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})})));await page.waitForTimeout(100)}
-  await expect(name.locator('xpath=ancestor::div[@data-theme]').first()).toHaveAttribute('data-name-fallback','');
-  const last=samples.at(-1)!;expect(last.opacity).toBeGreaterThan(0);
-  for(const sample of samples.filter(s=>s.opacity>0.001))for(let i=0;i<last.boxes.length;i++)for(let j=0;j<last.boxes[i].length;j++)expect(Math.abs(sample.boxes[i][j]-last.boxes[i][j])).toBeLessThanOrEqual(1);
+for(const theme of ['journal','night']) test(`${theme}: имя не прыгает при поздней загрузке шрифта`,async({browser})=>{
+ test.setTimeout(90000);
+ for(const delay of [1000,2500,5000]) for(const width of [1440,390]){
+  const context=await browser.newContext({viewport:{width,height:width===390?844:900}});
+  const page=await context.newPage();
+  await page.route(/\.woff2(?:\?|$)/,async route=>{await new Promise(r=>setTimeout(r,delay));await route.continue().catch(()=>{})});
+  await page.goto(`http://localhost:3111/lab/hero-${theme}`,{waitUntil:'domcontentloaded'});
+  const name=page.locator('h1');
+  const samples:{opacity:number;fallback:boolean;glyph:number;boxes:number[][]}[]=[];
+  const end=Date.now()+delay+1600;
+  while(Date.now()<end){samples.push(await name.evaluate(h=>({opacity:Number(getComputedStyle(h).opacity),fallback:!!h.closest('[data-name-fallback]'),glyph:(()=>{const c=document.createElement('canvas').getContext('2d')!;const style=getComputedStyle(h);c.font=`${style.fontWeight} 32px ${style.fontFamily}`;return c.measureText('Елена Бадьина').width})(),boxes:[...h.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})})));await page.waitForTimeout(100)}
+  await expect(name.locator('xpath=ancestor::div[@data-theme]').first()).not.toHaveAttribute('data-name-fallback','');
+  const final=samples.at(-1)!; expect(final.opacity).toBeGreaterThan(0.99);
+  if(delay===5000){const fallback=samples.find(s=>s.fallback && s.opacity>0.1);expect(fallback).toBeTruthy();expect(Math.abs(fallback!.glyph-final.glyph)).toBeGreaterThan(1)}
+  const states=[false,true].map(fallback=>samples.find(s=>s.fallback===fallback && s.opacity>0.001)).filter(Boolean);
+  for(const sample of samples.filter(s=>s.opacity>0.001)){const state=states.find(s=>s!.fallback===sample.fallback)!;for(let i=0;i<sample.boxes.length;i++)for(let j=0;j<sample.boxes[i].length;j++)expect(Math.abs(sample.boxes[i][j]-state!.boxes[i][j])).toBeLessThanOrEqual(1)}
+  expect(await name.evaluate(h=>document.fonts.check(`${getComputedStyle(h).fontWeight} 32px ${getComputedStyle(h).fontFamily}`, 'Елена Бадьина'))).toBe(true);
+  await context.close();
  }
 });
+for(const theme of ['journal','night']) test(`${theme}: имя видно при сбое шрифта и измерения`,async({page})=>{
+ await page.addInitScript(()=>{FontFaceSet.prototype.load=()=>Promise.reject(new Error('font error'));Range.prototype.getBoundingClientRect=()=>{throw new Error('fit error')}});
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(`/lab/hero-${theme}`);
+ await expect(page.locator('[data-name-ready]')).toHaveCount(1,{timeout:1500});expect(errors).toEqual([]);
+});
 test('контактный кадр не повторяется в других разделах',async({page})=>{await page.goto('/lab/v4-journal');const image=page.locator('#contact img');await expect(image).toHaveAttribute('alt','То же пальто в интерьере, кадр из серии');const all=await page.locator('main img').evaluateAll(images=>images.map(i=>(i as HTMLImageElement).src).filter(src=>src.includes('/burgundy-coat-interior/frame-03-')));expect(all).toHaveLength(1)});
+
+test('фильм выбирает набор по плотности и меняет его при повороте',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});
+ const page=await context.newPage();const requests:string[]=[];
+ page.on('request',request=>{if(/\/v4\/hero-journal-v3\/[md]\/\d+\.webp/.test(request.url()))requests.push(request.url())});
+ await page.goto('http://localhost:3111/lab/hero-journal');
+ const canvas=page.locator('canvas').first();
+ await expect.poll(()=>canvas.evaluate(el=>(el as HTMLCanvasElement).width)).toBeGreaterThanOrEqual(1080);
+ await expect.poll(()=>requests.some(url=>url.includes('/d/'))).toBe(true);
+ await page.evaluate(()=>scrollTo(0,900));await page.setViewportSize({width:844,height:390});await page.waitForTimeout(500);
+ await page.setViewportSize({width:390,height:844});await expect(page.locator('[data-film-ready]')).toHaveCount(1);
+ await context.close();
+});
+
+test('фильм экономит трафик при saveData',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});
+ await context.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true}));
+ const page=await context.newPage();const requests:string[]=[];
+ page.on('request',request=>{if(/\/v4\/hero-journal-v3\/[md]\/\d+\.webp/.test(request.url()))requests.push(request.url())});
+ await page.goto('http://localhost:3111/lab/hero-journal');await expect.poll(()=>requests.some(url=>url.includes('/m/'))).toBe(true);
+ // Постер может отдельно запросить первый большой кадр через srcset.
+ await page.waitForTimeout(1000);expect(requests.filter(url=>url.includes('/d/')&&!url.endsWith('/0001.webp'))).toHaveLength(0);await context.close();
+});
+
+test('поворот переключает набор без пустого кадра при частичном отказе',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
+ const page=await context.newPage();const requested:string[]=[];
+ await page.route(/\/v4\/hero-journal-v3\/d\/\d+\.webp/,route=>route.request().url().endsWith('/0001.webp')?route.continue():route.abort());
+ page.on('request',request=>{if(/\/v4\/hero-journal-v3\/[md]\/\d+\.webp/.test(request.url()))requested.push(request.url())});
+ await page.goto('http://localhost:3111/lab/hero-journal');await expect(page.locator('[data-film-ready]')).toHaveCount(1);
+ await page.evaluate(()=>scrollTo(0,900));await page.setViewportSize({width:844,height:390});
+ await expect.poll(()=>requested.some(url=>url.includes('/d/'))).toBe(true);
+ await expect(page.locator('[data-film-ready]')).toHaveCount(1);
+ await page.setViewportSize({width:390,height:844});await expect(page.locator('[data-film-ready]')).toHaveCount(1);await context.close();
+});
+
+test('имя доступно без document.fonts',async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(document,'fonts',{value:undefined,configurable:true}));
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/lab/hero-journal');
+ await expect(page.locator('[data-name-ready]')).toHaveCount(1,{timeout:1500});expect(errors).toEqual([]);
+});
