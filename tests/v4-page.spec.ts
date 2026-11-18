@@ -126,7 +126,10 @@ test('поворот переключает набор без пустого к�
  await page.route(/\/v4\/hero-journal-v3\/d\/\d+\.webp/,route=>route.request().url().endsWith('/0001.webp')?route.continue():route.abort());
  page.on('request',request=>{if(/\/v4\/hero-journal-v3\/[md]\/\d+\.webp/.test(request.url()))requested.push(request.url())});
  await page.goto('http://localhost:3111/lab/hero-journal');await expect(page.locator('[data-film-ready]')).toHaveCount(1);
- await page.evaluate(()=>scrollTo(0,900));await page.setViewportSize({width:844,height:390});
+ await page.evaluate(()=>scrollTo(0,900));await page.waitForTimeout(500);
+ const progress=await page.locator('section').first().evaluate(e=>parseFloat((e as HTMLElement).style.getPropertyValue('--p')));
+ await page.setViewportSize({width:844,height:390});
+ await expect.poll(async()=>Math.abs((await page.locator('section').first().evaluate(e=>parseFloat((e as HTMLElement).style.getPropertyValue('--p'))))-progress)).toBeLessThan(0.03);
  await expect.poll(()=>requested.some(url=>url.includes('/d/'))).toBe(true);
  await expect(page.locator('[data-film-ready]')).toHaveCount(1);
  await page.setViewportSize({width:390,height:844});await expect(page.locator('[data-film-ready]')).toHaveCount(1);await context.close();
