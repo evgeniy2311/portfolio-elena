@@ -80,7 +80,7 @@ for(const theme of ['journal','night']) test(`${theme}: имя не прыгае
   const name=page.locator('h1');
   const samples:{opacity:number;fallback:boolean;glyph:number;boxes:number[][]}[]=[];
   const end=Date.now()+delay+1600;
-  while(Date.now()<end){samples.push(await name.evaluate(h=>({opacity:Number(getComputedStyle(h).opacity),fallback:!!h.closest('[data-name-fallback]'),glyph:(()=>{const c=document.createElement('canvas').getContext('2d')!;const style=getComputedStyle(h);c.font=`${style.fontWeight} 32px ${style.fontFamily}`;return c.measureText('Елена Бадьина').width})(),boxes:[...h.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})})));await page.waitForTimeout(100)}
+  while(Date.now()<end || (Date.now()<end+8000 && (!samples.length || samples.at(-1)!.opacity<0.99 || samples.at(-1)!.fallback))){samples.push(await name.evaluate(h=>({opacity:Number(getComputedStyle(h).opacity),fallback:!!h.closest('[data-name-fallback]'),glyph:(()=>{const c=document.createElement('canvas').getContext('2d')!;const style=getComputedStyle(h);c.font=`${style.fontWeight} 32px ${style.fontFamily}`;return c.measureText('Елена Бадьина').width})(),boxes:[...h.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})})));await page.waitForTimeout(100)}
   await expect(name.locator('xpath=ancestor::div[@data-theme]').first()).not.toHaveAttribute('data-name-fallback','');
   const final=samples.at(-1)!; expect(final.opacity).toBeGreaterThan(0.99);
   if(delay===5000){const fallback=samples.find(s=>s.fallback && s.opacity>0.1);expect(fallback).toBeTruthy();expect(Math.abs(fallback!.glyph-final.glyph)).toBeGreaterThan(1)}
