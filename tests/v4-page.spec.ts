@@ -85,6 +85,7 @@ for(const theme of ['journal','night']) test(`${theme}: имя не прыгае
   const samples=await page.evaluate(()=>(window as unknown as Window & {nameFrames:{time:number;opacity:number;fallback:boolean;boxes:number[][]}[]}).nameFrames);
   const visible=samples.filter(s=>s.opacity>0.001),states=[false,true].map(fallback=>visible.find(s=>s.fallback===fallback)).filter(Boolean);
   expect(visible.length).toBeGreaterThan(0);
+  if(delay===5000) expect(visible.some(sample=>sample.fallback)).toBe(true);
   for(const sample of visible){const state=states.find(s=>s!.fallback===sample.fallback)!;for(let i=0;i<sample.boxes.length;i++)for(let j=0;j<sample.boxes[i].length;j++)expect(Math.abs(sample.boxes[i][j]-state!.boxes[i][j])).toBeLessThanOrEqual(1)}
   let maxDrop=0, slowFrames=0;for(let i=1;i<samples.length;i++){const previous=samples[i-1],current=samples[i];if(current.time-previous.time<=20){maxDrop=Math.max(maxDrop,previous.opacity-current.opacity);expect(previous.opacity-current.opacity).toBeLessThanOrEqual(.25)}else slowFrames++}
   console.log(`${theme} ${width} ${delay}мс: ${samples.length} кадров, медленных ${slowFrames}, спад ≤ ${maxDrop.toFixed(3)}`);
