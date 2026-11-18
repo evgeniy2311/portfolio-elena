@@ -43,22 +43,48 @@ export function HeroFit({ footer = false }: { footer?: boolean } = {}) {
     const frame = root?.querySelector<HTMLElement>(`.${styles.frame}`);
     if (!root || !name || !frame) return;
 
+    let fitWidth = -1, fitHeight = -1;
     function compute() {
       if (!root || !name || !frame) return;
+      if (root.hasAttribute("data-name-fallback") && (root.clientWidth !== fitWidth || innerHeight !== fitHeight)) {
+        fitWidth = root.clientWidth; fitHeight = innerHeight;
+        const lines = Array.from(name.querySelectorAll<HTMLElement>(` :scope > .${styles.nameL}, :scope > .${styles.nameR}`));
+        lines.forEach(line => line.style.removeProperty("font-size"));
+        const widths = lines.map(line => { const range = document.createRange(); range.selectNodeContents(line); return range.getBoundingClientRect().width; });
+        const available = name.clientWidth;
+        const twoLines = getComputedStyle(name).flexDirection === "column";
+        const total = widths.reduce((sum, width) => sum + width, 0);
+        const sizes = lines.map(line => parseFloat(getComputedStyle(line).fontSize));
+        lines.forEach((line, i) => { const needed = twoLines ? widths[i] : total; const target = twoLines ? available : Math.max(0, available - 24); const ratio = needed > 0 ? target / needed : 1; if (Math.abs(ratio - 1) > 0.001) line.style.fontSize = `${sizes[i] * ratio}px`; });
+      }
       const windowHeight = frame.offsetHeight;
       if (windowHeight <= 0) return;
       const s0 = 1 - (name.offsetHeight + GAP + 16 - OVERLAP) / windowHeight;
       root.style.setProperty("--s0", Math.min(MAX, Math.max(MIN, s0)).toFixed(4));
     }
 
+    let finished = false;
+    let disposed = false;
+    let revealFrame = 0;
+    const finish = (fallback: boolean) => {
+      if (finished || disposed) return;
+      finished = true;
+      window.clearTimeout(deadline);
+      // Если шрифт не пришёл вовремя, оставляем запасной шрифт до конца показа, чтобы поздняя загрузка не сдвинула имя.
+      if (fallback) root.setAttribute("data-name-fallback", "");
+      compute();
+      revealFrame = requestAnimationFrame(() => { if (!disposed) root.setAttribute("data-name-ready", ""); });
+    };
+    // Считаем от начала загрузки страницы: медленная гидратация не должна добавлять ещё 1,5 секунды.
+    const deadline = window.setTimeout(() => finish(true), Math.max(0, 1500 - performance.now()));
+    const style = getComputedStyle(name);
+    document.fonts?.load(`${style.fontWeight} 32px ${style.fontFamily}`, "Елена Бадьина").then(faces => { if (faces.length) finish(false); }, () => {});
     compute();
     const observer = new ResizeObserver(compute);
     observer.observe(root);
     observer.observe(name);
     observer.observe(frame);
-    // Шрифт имени подгружается позже: высота строки меняется, пересчитываем.
-    document.fonts?.ready.then(compute);
-    return () => observer.disconnect();
+    return () => { disposed = true; window.clearTimeout(deadline); cancelAnimationFrame(revealFrame); observer.disconnect(); root.removeAttribute("data-name-ready"); root.removeAttribute("data-name-fallback"); name.querySelectorAll<HTMLElement>(` :scope > .${styles.nameL}, :scope > .${styles.nameR}`).forEach(line => line.style.removeProperty("font-size")); };
   }, [footer]);
 
   return <span ref={marker} hidden />;

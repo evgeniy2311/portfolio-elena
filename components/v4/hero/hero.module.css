@@ -580,3 +580,11 @@
 /* У тонкой антиквы верхний пиксель выступает за капительную линию на 1 px. */
 @media (max-width:599px) { .root[data-theme="journal"] .stage .name { transform:translateY(1px); } }
 @media (min-width:600px) and (max-width:1023px) { .root[data-theme="night"] .stage .name { transform:translateY(1px); } }
+
+/* При работающем JavaScript имя ждёт шрифт и подгонку; без JavaScript видно сразу. */
+@media (scripting:enabled) {
+ .stage .name { opacity:0; transition:opacity 900ms var(--ease); }
+ .root[data-name-ready] .stage .name { opacity:1; }
+ .root[data-name-fallback] .stage .name { font-family:var(--name-fallback-font); }
+}
+@media (prefers-reduced-motion:reduce) { .stage .name { transition:none; } }
