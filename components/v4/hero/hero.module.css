@@ -578,4 +578,4 @@
  .track[data-film-fallback] .frame.frame { flex:none; margin-top:16px; aspect-ratio:3 / 4; transform:none; will-change:auto; }
 }
 /* У тонкой антиквы верхний пиксель выступает за капительную линию на 1 px. */
-@media (max-width:1023px) { .root[data-theme="journal"] .stage .name { transform:translateY(1px); } }
+@media (max-width:599px) { .root[data-theme="journal"] .stage .name { transform:translateY(1px); } }
