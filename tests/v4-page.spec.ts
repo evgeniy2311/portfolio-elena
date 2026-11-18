@@ -71,24 +71,33 @@ test('колонки не зависят от высоты и имя сохра�
 test('быстрые смены направления не показывают две подписи',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/lab/v4-journal');await page.waitForTimeout(1200);const max=await page.evaluate(()=>new Promise<number>(resolve=>{const track=document.querySelector('[data-v4-hero] section') as HTMLElement,blocks=[...document.querySelectorAll('[data-v4-hero] [class*="__left"] > [class*="__block"]')];const start=performance.now();let peak=0,last=-1;const tick=(now:number)=>{const elapsed=now-start,step=Math.floor(elapsed/80);if(step<8&&step!==last){last=step;const p=step%2?.68:.32;scrollTo({top:(track.offsetHeight-innerHeight)*p,behavior:'instant'})}peak=Math.max(peak,blocks.filter(e=>Number(getComputedStyle(e).opacity)>.001).length);if(elapsed<2200)requestAnimationFrame(tick);else resolve(peak)};requestAnimationFrame(tick)}));expect(max).toBeLessThanOrEqual(1)});
 for(const theme of ['journal','night']) test(`${theme}: самостоятельный экран при исключении canvas`,async({page})=>{await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(()=>{throw new Error('canvas denied')}) as typeof HTMLCanvasElement.prototype.getContext});await page.goto(`/lab/hero-${theme}`);await expect(page.locator('[data-film-fallback]')).toHaveCount(1);await expect(page.locator('[class*="__fallback"]')).toBeVisible()});
 for(const theme of ['journal','night']) test(`${theme}: имя не прыгает при поздней загрузке шрифта`,async({browser})=>{
- test.setTimeout(90000);
- for(const delay of [1000,2500,5000]) for(const width of [1440,390]){
+ test.setTimeout(150000);
+ for(const delay of [2900,3000,3150,3400,5000]) for(const width of [1440,390]){
   const context=await browser.newContext({viewport:{width,height:width===390?844:900}});
   const page=await context.newPage();
   await page.route(/\.woff2(?:\?|$)/,async route=>{await new Promise(r=>setTimeout(r,delay));await route.continue().catch(()=>{})});
+  await page.addInitScript(()=>{type Sample={time:number;opacity:number;fallback:boolean;boxes:number[][]};const win=window as unknown as Window & {nameFrames:Sample[]};win.nameFrames=[];const sample=(time:number)=>{const h=document.querySelector('h1');if(h){const opacity=Number(getComputedStyle(h).opacity);win.nameFrames.push({time,opacity,fallback:!!h.closest('[data-name-fallback]'),boxes:[...h.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})})}requestAnimationFrame(sample)};requestAnimationFrame(sample)});
   await page.goto(`http://localhost:3111/lab/hero-${theme}`,{waitUntil:'domcontentloaded'});
-  const name=page.locator('h1');
-  const samples:{opacity:number;fallback:boolean;glyph:number;boxes:number[][]}[]=[];
-  const end=Date.now()+delay+1600;
-  while(Date.now()<end || (Date.now()<end+8000 && (!samples.length || samples.at(-1)!.opacity<0.99 || samples.at(-1)!.fallback))){samples.push(await name.evaluate(h=>({opacity:Number(getComputedStyle(h).opacity),fallback:!!h.closest('[data-name-fallback]'),glyph:(()=>{const c=document.createElement('canvas').getContext('2d')!;const style=getComputedStyle(h);c.font=`${style.fontWeight} 32px ${style.fontFamily}`;return c.measureText('Елена Бадьина').width})(),boxes:[...h.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})})));await page.waitForTimeout(100)}
-  await expect(name.locator('xpath=ancestor::div[@data-theme]').first()).not.toHaveAttribute('data-name-fallback','');
-  const final=samples.at(-1)!; expect(final.opacity).toBeGreaterThan(0.99);
-  if(delay===5000){const fallback=samples.find(s=>s.fallback && s.opacity>0.1);expect(fallback).toBeTruthy();expect(Math.abs(fallback!.glyph-final.glyph)).toBeGreaterThan(1)}
-  const states=[false,true].map(fallback=>samples.find(s=>s.fallback===fallback && s.opacity>0.001)).filter(Boolean);
-  for(const sample of samples.filter(s=>s.opacity>0.001)){const state=states.find(s=>s!.fallback===sample.fallback)!;for(let i=0;i<sample.boxes.length;i++)for(let j=0;j<sample.boxes[i].length;j++)expect(Math.abs(sample.boxes[i][j]-state!.boxes[i][j])).toBeLessThanOrEqual(1)}
+  const name=page.locator('h1'),root=name.locator('xpath=ancestor::div[@data-theme]').first();
+  await expect(root).not.toHaveAttribute('data-name-fallback','',{timeout:delay+9000});
+  await page.waitForTimeout(delay+1800);
+  await expect(root).not.toHaveAttribute('data-name-fallback','');await expect(name).toHaveCSS('opacity','1');
+  const samples=await page.evaluate(()=>(window as unknown as Window & {nameFrames:{time:number;opacity:number;fallback:boolean;boxes:number[][]}[]}).nameFrames);
+  const visible=samples.filter(s=>s.opacity>0.001),states=[false,true].map(fallback=>visible.find(s=>s.fallback===fallback)).filter(Boolean);
+  expect(visible.length).toBeGreaterThan(0);
+  for(const sample of visible){const state=states.find(s=>s!.fallback===sample.fallback)!;for(let i=0;i<sample.boxes.length;i++)for(let j=0;j<sample.boxes[i].length;j++)expect(Math.abs(sample.boxes[i][j]-state!.boxes[i][j])).toBeLessThanOrEqual(1)}
+  let maxDrop=0, slowFrames=0;for(let i=1;i<samples.length;i++){const previous=samples[i-1],current=samples[i];if(current.time-previous.time<=20){maxDrop=Math.max(maxDrop,previous.opacity-current.opacity);expect(previous.opacity-current.opacity).toBeLessThanOrEqual(.25)}else slowFrames++}
+  console.log(`${theme} ${width} ${delay}мс: ${samples.length} кадров, медленных ${slowFrames}, спад ≤ ${maxDrop.toFixed(3)}`);
   expect(await name.evaluate(h=>document.fonts.check(`${getComputedStyle(h).fontWeight} 32px ${getComputedStyle(h).fontFamily}`, 'Елена Бадьина'))).toBe(true);
   await context.close();
  }
+});
+for(const theme of ['journal','night']) test(`${theme}: имя при уменьшенном движении меняет шрифт без скачка`,async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const page=await context.newPage();
+ await page.route(/\.woff2(?:\?|$)/,async route=>{await new Promise(r=>setTimeout(r,5000));await route.continue().catch(()=>{})});
+ await page.goto(`http://localhost:3111/lab/hero-${theme}`,{waitUntil:'domcontentloaded'});const name=page.locator('h1');const root=name.locator('xpath=ancestor::div[@data-theme]').first();
+ await expect(root).toHaveAttribute('data-name-fallback','',{timeout:4500});await expect(name).toHaveCSS('opacity','1');await expect(root).not.toHaveAttribute('data-name-fallback','',{timeout:6000});await expect(name).toHaveCSS('opacity','1');
+ const result=await name.evaluate(h=>{const r=h.getBoundingClientRect();return {x:r.x,right:r.right,loaded:document.fonts.check(`${getComputedStyle(h).fontWeight} 32px ${getComputedStyle(h).fontFamily}`,'Елена Бадьина')}});expect(result.x).toBeGreaterThanOrEqual(15);expect(result.right).toBeLessThanOrEqual(375);expect(result.loaded).toBe(true);await context.close();
 });
 for(const theme of ['journal','night']) test(`${theme}: имя видно при сбое шрифта и измерения`,async({page})=>{
  await page.addInitScript(()=>{FontFaceSet.prototype.load=()=>Promise.reject(new Error('font error'));Range.prototype.getBoundingClientRect=()=>{throw new Error('fit error')}});

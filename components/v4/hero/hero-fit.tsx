@@ -82,16 +82,40 @@ export function HeroFit({ footer = false }: { footer?: boolean } = {}) {
       if (disposed) return;
       if (!revealed) { window.clearTimeout(deadline); show(false); return; }
       if (!fallback) return;
-      root.setAttribute("data-name-swapping", "");
-      swapTimer = window.setTimeout(() => {
+      const replace = () => {
         if (disposed) return;
+        cancelAnimationFrame(revealFrame);
         root.setAttribute("data-name-swapped", "");
         root.removeAttribute("data-name-fallback");
         name.querySelectorAll<HTMLElement>(`:scope > .${styles.nameL}, :scope > .${styles.nameR}`).forEach(line => line.style.removeProperty("font-size"));
         fallback = false;
         safeCompute();
-        revealFrame = requestAnimationFrame(() => { if (!disposed) root.removeAttribute("data-name-swapping"); });
-      }, 180);
+        root.setAttribute("data-name-ready", "");
+        root.removeAttribute("data-name-swapping");
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          name.style.removeProperty("transition");
+          name.style.removeProperty("opacity");
+        } else {
+          name.style.transition = "opacity 300ms ease-in-out";
+          name.style.opacity = "1";
+          swapTimer = window.setTimeout(() => { name.style.removeProperty("transition"); name.style.removeProperty("opacity"); }, 350);
+        }
+      };
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        name.style.transition = "none";
+        name.style.opacity = "0";
+        replace();
+        return;
+      }
+      // Фиксируем текущую прозрачность: иначе CSS сокращает обратный переход и имя мигает.
+      const opacity = getComputedStyle(name).opacity;
+      name.style.transition = "none";
+      name.style.opacity = opacity;
+      void name.offsetWidth;
+      root.setAttribute("data-name-swapping", "");
+      name.style.transition = "opacity 220ms ease-in-out";
+      name.style.opacity = "0";
+      swapTimer = window.setTimeout(replace, 240);
     };
     // При ошибке показываем доступный вариант к 1,5 с; при медленной загрузке ждём три секунды.
     const deadline = window.setTimeout(() => show(true), Math.max(0, 3000 - performance.now()));
@@ -110,7 +134,7 @@ export function HeroFit({ footer = false }: { footer?: boolean } = {}) {
       observer.observe(name);
       observer.observe(frame);
     } catch { fail(); }
-    return () => { disposed = true; window.clearTimeout(deadline); window.clearTimeout(swapTimer); cancelAnimationFrame(revealFrame); observer?.disconnect(); root.removeAttribute("data-name-ready"); root.removeAttribute("data-name-fallback"); root.removeAttribute("data-name-swapping"); root.removeAttribute("data-name-swapped"); name.querySelectorAll<HTMLElement>(`:scope > .${styles.nameL}, :scope > .${styles.nameR}`).forEach(line => line.style.removeProperty("font-size")); };
+    return () => { disposed = true; window.clearTimeout(deadline); window.clearTimeout(swapTimer); cancelAnimationFrame(revealFrame); observer?.disconnect(); root.removeAttribute("data-name-ready"); root.removeAttribute("data-name-fallback"); root.removeAttribute("data-name-swapping"); root.removeAttribute("data-name-swapped"); name.style.removeProperty("transition"); name.style.removeProperty("opacity"); name.querySelectorAll<HTMLElement>(`:scope > .${styles.nameL}, :scope > .${styles.nameR}`).forEach(line => line.style.removeProperty("font-size")); };
 
   }, [footer]);
 
