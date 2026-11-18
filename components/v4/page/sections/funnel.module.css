@@ -1,6 +1,6 @@
 .track { background:var(--bg-2); border-top:1px solid var(--line); }
 .stage { padding:64px var(--m); max-width:1920px; margin:auto; }
-.header { display:grid; gap:24px; }
+.header { display:grid; row-gap:24px; }
 .intro p { margin:0; color:var(--ink-2); }
 .quote { margin-top:24px; }
 .quote p:last-child { margin-top:8px; color:var(--ink); }
@@ -15,8 +15,8 @@
  .track[data-enabled] { height:max(320svh, 2400px); }
  .track[data-enabled] .stage { position:sticky; top:0; height:100svh; display:flex; flex-direction:column; justify-content:center; padding:var(--header-h) var(--m) 0; }
  .stage { padding:96px var(--m) 32px; }
- .header { grid-template-columns:6fr 1fr 5fr; gap:24px; }
- .intro { grid-column:3; }
+ .header > :first-child { grid-column:1 / 8; }
+ .intro { grid-column:8 / 13; }
  .grid { width:100%; max-width:none; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; margin:32px 0 0; }
  .slot:first-child { grid-column:auto; }
  .placeholder { width:min(100%,34.5svh); }

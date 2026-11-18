@@ -97,3 +97,27 @@ test('линии сверки рисуются слева направо', async
   });
   expect(values[0]).toBeLessThan(.01); expect(values[1]).toBeGreaterThan(.99); expect(values[2]).toBe('1px');
 });
+test('общая сетка и типографика разделов', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900}); await page.emulateMedia({reducedMotion:'reduce'}); await page.goto('/lab/v4-journal');
+  const m=await page.evaluate(()=>{const f=document.querySelector('#funnel')!, h=f.querySelector('h2')!, header=h.parentElement!.parentElement!, a=document.querySelector('#works article')!, check=document.querySelector('#check h3')!, layout=check.parentElement!.parentElement!.parentElement!.parentElement!; const grid=header.getBoundingClientRect(), unit=(grid.width-11*24)/12; return {head:header.getBoundingClientRect().height, right:header.lastElementChild!.getBoundingClientRect().left, work:a.children[1].getBoundingClientRect().left, check:layout.lastElementChild!.getBoundingClientRect().left, origin:grid.left, unit, nbsp:document.querySelector('#works')!.textContent!.includes('\u00a0')}; });
+  expect(m.head).toBeLessThanOrEqual(200); expect(m.right).toBeCloseTo(m.origin+7*(m.unit+24),0); expect(m.work).toBeCloseTo(m.origin+3*(m.unit+24),0); expect(m.check).toBeCloseTo(m.right,0); expect(m.nbsp).toBeTruthy();
+});
+test('первый кадр на планшете и три кадра кейса без растяжения', async ({page}) => {
+  await page.setViewportSize({width:768,height:1024}); await page.emulateMedia({reducedMotion:'reduce'}); await page.goto('/lab/v4-journal');
+  const result=page.locator('#works article').first().locator('canvas'); await expect(result).toHaveCount(3);
+  const boxes=await result.evaluateAll(cs=>cs.map(c=>c.getBoundingClientRect())); expect(Math.max(...boxes.map(b=>b.top))-Math.min(...boxes.map(b=>b.top))).toBeLessThan(2);
+  const image=page.locator('#funnel img').first(); await image.scrollIntoViewIfNeeded(); await image.evaluate((el:HTMLImageElement)=>el.decode());
+  const info=await image.evaluate(async (el:HTMLImageElement)=>{const bitmap=await createImageBitmap(await (await fetch(el.currentSrc)).blob()); return {file:bitmap.width,shown:el.getBoundingClientRect().width};}); expect(info.file).toBeGreaterThanOrEqual(info.shown);
+});
+test('файлы кадров лонгслива учитывают увеличение', async ({page}) => {
+  for (const width of [390,1920]) {
+    await page.setViewportSize({width,height:900}); await page.emulateMedia({reducedMotion:'reduce'}); await page.goto('/lab/v4-journal');
+    const article=page.locator('#works article').first(); await article.scrollIntoViewIfNeeded();
+    const images=article.locator('img'); await expect(images).toHaveCount(4);
+    for(const image of (await images.all()).slice(1)) {
+      await image.scrollIntoViewIfNeeded(); await image.evaluate((el:HTMLImageElement)=>el.decode());
+      const info=await image.evaluate(async (el:HTMLImageElement)=>{const bitmap=await createImageBitmap(await (await fetch(el.currentSrc)).blob()); return {file:bitmap.width, shown:el.getBoundingClientRect().width};});
+      expect(info.file).toBeGreaterThanOrEqual(info.shown);
+    }
+  }
+});

@@ -10,7 +10,7 @@ export const funnelFrames = [0, 11, 7, 3, 5].map((index, i) => ({ image: frame('
 export const cases = ([['longsleeve-colors', [3, 9, 1]], ['black-coat-evening', [11, 7, 2]], ['beige-windbreaker', [11, 14, 10]]] as const).map(([slug, indices]) => { const work = getWork(slug)!; return { work, story: storyFor(work), source: source(slug, 0), frames: indices.map((i) => frame(slug, i)), crop: slug === 'longsleeve-colors' ? 'waist' : undefined }; });
 export const checkImages = [source('long-sheepskin', 0), frame('long-sheepskin', 5)];
 export const details = [
-  { title: 'Меховая опушка', text: 'Смотрю длину и цвет меха у горла.', points: [[.5,.17],[.4,.22]] },
+  { title: 'Меховая опушка', text: 'Смотрю длину и цвет меха у горла.', points: [[.31,.2],[.34,.27]] },
   { title: 'Молния и кант', text: 'Бегунок стоит там же, кант идёт вдоль молнии.', points: [[.58,.27],[.56,.31]] },
   { title: 'Шов по талии', text: 'Горизонтальный шов с кантом на той же высоте.', points: [[.5,.4],[.48,.46]] },
   { title: 'Карман', text: 'Прорезной карман с кантом той же формы.', points: [[.34,.47],[.38,.55]] },
