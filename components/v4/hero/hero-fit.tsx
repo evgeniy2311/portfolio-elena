@@ -63,28 +63,55 @@ export function HeroFit({ footer = false }: { footer?: boolean } = {}) {
       root.style.setProperty("--s0", Math.min(MAX, Math.max(MIN, s0)).toFixed(4));
     }
 
-    let finished = false;
     let disposed = false;
+    let revealed = false;
+    let fallback = false;
     let revealFrame = 0;
-    const finish = (fallback: boolean) => {
-      if (finished || disposed) return;
-      finished = true;
-      window.clearTimeout(deadline);
-      // Если шрифт не пришёл вовремя, оставляем запасной шрифт до конца показа, чтобы поздняя загрузка не сдвинула имя.
+    let swapTimer = 0;
+    let observer: ResizeObserver | undefined;
+    const safeCompute = () => { try { compute(); return true; } catch { return false; } };
+    const show = (useFallback: boolean) => {
+      if (disposed || revealed) return;
+      fallback = useFallback;
       if (fallback) root.setAttribute("data-name-fallback", "");
-      compute();
+      safeCompute();
+      revealed = true;
       revealFrame = requestAnimationFrame(() => { if (!disposed) root.setAttribute("data-name-ready", ""); });
     };
-    // Считаем от начала загрузки страницы: медленная гидратация не должна добавлять ещё 1,5 секунды.
-    const deadline = window.setTimeout(() => finish(true), Math.max(0, 1500 - performance.now()));
-    const style = getComputedStyle(name);
-    document.fonts?.load(`${style.fontWeight} 32px ${style.fontFamily}`, "Елена Бадьина").then(faces => { if (faces.length) finish(false); }, () => {});
-    compute();
-    const observer = new ResizeObserver(compute);
-    observer.observe(root);
-    observer.observe(name);
-    observer.observe(frame);
-    return () => { disposed = true; window.clearTimeout(deadline); cancelAnimationFrame(revealFrame); observer.disconnect(); root.removeAttribute("data-name-ready"); root.removeAttribute("data-name-fallback"); name.querySelectorAll<HTMLElement>(` :scope > .${styles.nameL}, :scope > .${styles.nameR}`).forEach(line => line.style.removeProperty("font-size")); };
+    const swapToFont = () => {
+      if (disposed) return;
+      if (!revealed) { window.clearTimeout(deadline); show(false); return; }
+      if (!fallback) return;
+      root.setAttribute("data-name-swapping", "");
+      swapTimer = window.setTimeout(() => {
+        if (disposed) return;
+        root.setAttribute("data-name-swapped", "");
+        root.removeAttribute("data-name-fallback");
+        name.querySelectorAll<HTMLElement>(`:scope > .${styles.nameL}, :scope > .${styles.nameR}`).forEach(line => line.style.removeProperty("font-size"));
+        fallback = false;
+        safeCompute();
+        revealFrame = requestAnimationFrame(() => { if (!disposed) root.removeAttribute("data-name-swapping"); });
+      }, 180);
+    };
+    // При ошибке показываем доступный вариант к 1,5 с; при медленной загрузке ждём три секунды.
+    const deadline = window.setTimeout(() => show(true), Math.max(0, 3000 - performance.now()));
+    const fail = () => { window.clearTimeout(deadline); show(true); };
+    try {
+      if (!safeCompute()) fail();
+      const fonts = document.fonts;
+      if (!fonts) fail();
+      else {
+        const style = getComputedStyle(name);
+        fonts.load(`${style.fontWeight} 32px ${style.fontFamily}`, "Елена Бадьина")
+          .then(faces => { if (faces.length) swapToFont(); else fail(); }, fail);
+      }
+      observer = new ResizeObserver(() => { safeCompute(); });
+      observer.observe(root);
+      observer.observe(name);
+      observer.observe(frame);
+    } catch { fail(); }
+    return () => { disposed = true; window.clearTimeout(deadline); window.clearTimeout(swapTimer); cancelAnimationFrame(revealFrame); observer?.disconnect(); root.removeAttribute("data-name-ready"); root.removeAttribute("data-name-fallback"); root.removeAttribute("data-name-swapping"); root.removeAttribute("data-name-swapped"); name.querySelectorAll<HTMLElement>(`:scope > .${styles.nameL}, :scope > .${styles.nameR}`).forEach(line => line.style.removeProperty("font-size")); };
+
   }, [footer]);
 
   return <span ref={marker} hidden />;

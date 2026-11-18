@@ -586,5 +586,7 @@
  .stage .name { opacity:0; transition:opacity 900ms var(--ease); }
  .root[data-name-ready] .stage .name { opacity:1; }
  .root[data-name-fallback] .stage .name { font-family:var(--name-fallback-font); }
+ .root[data-name-swapping] .stage .name { opacity:0; transition:opacity 160ms var(--ease); }
+ .root[data-name-swapped] .stage .name { transition-duration:300ms; }
 }
 @media (prefers-reduced-motion:reduce) { .stage .name { transition:none; } }
