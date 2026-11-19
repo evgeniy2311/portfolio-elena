@@ -56,7 +56,7 @@ test('воронки главной и работы выровнены по по
  for(const width of [600,768,1023]) for(const path of ['/','/works/burgundy-coat-city']){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});const page=await context.newPage();await page.goto(path);
   const section=path==='/'?page.locator('#funnel'):page.locator('main > section').filter({hasText:'ВОРОНКА КАРТОЧКИ'});const heading=(await section.locator('h2').boundingBox())!;const frames=section.locator('img');await expect(frames).toHaveCount(5);
-  const boxes=await Promise.all((await frames.all()).map(frame=>frame.boundingBox()));const first=boxes[0]!;expect(Math.abs(first.x-heading.x),`${path} ${width}: поле`).toBeLessThanOrEqual(1);expect(first.width).toBeLessThanOrEqual(478);
+  const boxes=await Promise.all((await frames.all()).map(frame=>frame.boundingBox()));const first=boxes[0]!;expect(Math.abs(first.x-heading.x),`${path} ${width}: поле`).toBeLessThanOrEqual(1);for(let i=0;i<boxes.length;i++){const fileWidth=Number(await frames.nth(i).getAttribute('width'));expect(boxes[i]!.width,`${path} ${width}: кадр ${i+1}`).toBeLessThanOrEqual(Math.min(478,fileWidth))}
   for(const index of [2,4]){const box=boxes[index]!;expect(Math.abs(box.x+box.width-first.x-first.width),`${path} ${width}: ряд ${index}`).toBeLessThanOrEqual(1)}
   await context.close();
  }
