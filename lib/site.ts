@@ -40,7 +40,7 @@ type Contact = {
   backup: { label: string; href: string } | null;
 };
 
-const confirmedContact: Contact = { telegram: null, whatsapp: null, email: null, backup: null };
+const confirmedContact: Contact = { telegram: "https://t.me/badileni", whatsapp: null, email: null, backup: null };
 
 export const contact: Contact = fixtures && qa.has("contacts") ? { ...confirmedContact, ...fixtures.qaContacts } : confirmedContact;
 
