@@ -47,3 +47,8 @@ test('скрытые кадры отсутствуют и в исходном HT
  const paths=['/','/works',...works.map(work=>`/works/${work.slug}`)];
  for(const path of paths){const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();for(const work of works)for(const number of work.hiddenFrames??[]){const stem=`${work.slug}/frame-${String(number).padStart(2,'0')}`;expect(html,`${path}: ${stem}`).not.toContain(stem)}}
 });
+
+test('первые обложки и кадр первого экрана загружаются сразу',async({page},info)=>{
+ test.skip(info.project.name!=='desktop-1440');await page.goto('/works');const covers=page.locator('section[aria-label="Список работ"] li img');expect(await covers.count()).toBeGreaterThan(4);for(let i=0;i<4;i++)await expect(covers.nth(i)).toHaveAttribute('loading','eager');await expect(covers.nth(4)).toHaveAttribute('loading','lazy');
+ await page.goto('/works/longsleeve-colors');const hero=page.locator('[data-v4-hero] img:visible').first();await expect(hero).toHaveAttribute('loading','eager');await expect(hero).toHaveAttribute('fetchpriority','high');await expect(page.locator('[data-v4-hero] canvas').first()).toHaveCount(1);
+});
