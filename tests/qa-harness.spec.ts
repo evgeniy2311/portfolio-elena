@@ -127,3 +127,15 @@ test.describe("защита сборки", () => {
     expect(dirty.stderr).toContain("app.js");
   });
 });
+
+test('проверка сборки обходит вложенные файлы и безопасно обрабатывает ссылки', () => {
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'production-clean-links-'));
+ try {
+  fs.mkdirSync(path.join(dir,'nested'));fs.writeFileSync(path.join(dir,'nested','safe.js'),'safe');
+  fs.symlinkSync('nested',path.join(dir,'directory-link'));fs.symlinkSync('missing',path.join(dir,'broken-link'));
+  fs.symlinkSync('nested/safe.js',path.join(dir,'file-link.js'));
+  const scan=()=>spawnSync(process.execPath,[path.join(root,'scripts/assert-production-clean.mjs'),dir],{encoding:'utf8'});
+  const clean=scan();expect(clean.status,clean.stderr).toBe(0);expect(clean.stdout).toContain('проверено файлов: 2');
+  fs.writeFileSync(path.join(dir,'nested','safe.js'),'qa_fixture_sentinel');const dirty=scan();expect(dirty.status).toBe(1);expect(dirty.stderr).toContain('nested/safe.js');expect(dirty.stderr).toContain('file-link.js');
+ } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});

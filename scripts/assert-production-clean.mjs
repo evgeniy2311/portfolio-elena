@@ -33,6 +33,15 @@ function walk(dir, top) {
       walk(file, top);
       continue;
     }
+    // Ссылки на файлы проверяем как прежде; каталоги, битые ссылки и специальные файлы не читаем.
+    if (entry.isSymbolicLink()) {
+      let target;
+      try { target = fs.statSync(file); } catch (error) {
+        if (error.code === "ENOENT" || error.code === "ELOOP") continue;
+        throw error;
+      }
+      if (!target.isFile()) continue;
+    } else if (!entry.isFile()) continue;
     if (/^qa-video\./.test(entry.name)) findings.push(`${file}: тестовый ролик`);
     if (!textTypes.has(path.extname(entry.name)) && path.extname(entry.name) !== "") continue;
     const text = fs.readFileSync(file, "utf8");
