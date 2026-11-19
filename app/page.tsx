@@ -1,3 +1,6 @@
+import { preload } from "react-dom";
+// Имя файла совпадает с именем next/font, чтобы preload и CSS запрашивали один URL.
+import scienceUrl from "./fonts/science_cyrillic.woff2";
 import { nightFontClass } from "./lab/fonts-v4-night";
 import type { Metadata } from "next";
 import { Site } from "@/components/v4/page/site";
@@ -13,4 +16,4 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-export default function Home() { return <Site theme="night" nameFontClass={nightFontClass} />; }
+export default function Home() { preload(scienceUrl, { as: "font", type: "font/woff2", crossOrigin: "anonymous" }); return <Site theme="night" nameFontClass={nightFontClass} />; }
