@@ -65,3 +65,5 @@
 
 .check :global(#check) { background:var(--bg); }
 .check.alt :global(#check) { background:var(--bg-2); }
+
+@media (min-width:1024px) { .heroImageNarrow .frame { margin-left:auto; } }
