@@ -1,12 +1,12 @@
-import { frame, source, getWork } from '@/lib/works';
-import { storyFor } from '@/lib/work-stories';
+import { frame, source, getWork } from '../../../../lib/works';
+import { storyFor } from '../../../../lib/work-stories';
 
 export const filledSlots = (progress: number) => Math.min(5, Math.max(0, Math.floor(progress * 6)));
 export function cropPosition(x: number, y: number, scale: number, aspect = 1) {
   const offset = (value: number, factor: number) => Math.max(100 - factor * 100, Math.min(0, 50 - value * factor * 100));
   return { x: offset(x, scale), y: offset(y, scale * aspect) };
 }
-export const funnelFrames = [0, 11, 7, 3, 5].map((index, i) => ({ image: frame('burgundy-coat-city', index), caption: ['Главный кадр: цвет и силуэт видны в выдаче сразу', 'В полный рост на ходу: длина и посадка', 'Сбоку: спина и длина в профиль', 'Крупно: пояс, пуговица, плотность шерсти', 'Как носить: с серыми брюками и белой сумкой'][i], alt: ['Длинное бордовое пальто на модели в городе, главный кадр', 'Пальто в полный рост, модель идёт по улице', 'Пальто сбоку, вид в профиль', 'Крупный план пояса и пуговицы пальто', 'Пальто с серыми брюками и белой сумкой'][i] }));
+export const funnelFrames = (getWork('burgundy-coat-city')?.funnel ?? []).map(({frame: number, caption, alt}) => ({ image: frame('burgundy-coat-city', number - 1), caption, alt }));
 export const cases = ([['longsleeve-colors', [3, 9, 1]], ['black-coat-evening', [11, 7, 2]], ['beige-windbreaker', [11, 14, 10]]] as const).map(([slug, indices]) => { const work = getWork(slug)!; return { work, story: storyFor(work), source: source(slug, 0), frames: indices.map((i) => frame(slug, i)), crop: slug === 'longsleeve-colors' ? 'waist' : undefined }; });
 export const checkImages = [source('long-sheepskin', 0), frame('long-sheepskin', 5)];
 export const details = [

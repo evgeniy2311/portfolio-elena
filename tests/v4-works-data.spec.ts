@@ -35,3 +35,10 @@ test('количество кадров склоняется для малых �
   const {frameCount} = await import('../components/v4/works/model');
   expect([1,2,5,11,21,60].map(frameCount)).toEqual(['1 кадр','2 кадра','5 кадров','11 кадров','21 кадр','60 кадров']);
 });
+
+test('подписи главной воронки берутся из данных работы', async () => {
+  const { funnelFrames } = await import('../components/v4/page/data/showcase');
+  const work = works.find(item => item.slug === 'burgundy-coat-city')!;
+  expect(funnelFrames).toHaveLength(5);
+  expect(funnelFrames.map(({caption,alt,image}) => ({caption,alt,src:image.src}))).toEqual(work.funnel!.map(({caption,alt,frame}) => ({caption,alt,src:work.frames[frame-1].src})));
+});
