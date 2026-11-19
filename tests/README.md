@@ -7,8 +7,7 @@ E2E_SOURCE=$(git rev-parse --show-toplevel)
 E2E_COPY=$(mktemp -d "${TMPDIR:-/tmp}/elena-prod-e2e.XXXXXX")
 git worktree add --detach "$E2E_COPY" HEAD
 cp -cR "$E2E_SOURCE/node_modules" "$E2E_COPY/node_modules"
-cp -cRp "$E2E_SOURCE/public/works/." "$E2E_COPY/public/works/"
-cp -cRp "$E2E_SOURCE/public/v4/." "$E2E_COPY/public/v4/"
+# public берётся из выбранного коммита; адаптивные кадры сборка создаёт из его исходников.
 (
   cd "$E2E_COPY" || exit 1
   env -u NEXT_PUBLIC_BASE_PATH -u NEXT_PUBLIC_QA_FIXTURE npm run build || exit 1
