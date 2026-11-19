@@ -62,3 +62,6 @@
 }
 
 @media (max-width:599px) { .caseContent article > div:nth-child(2) > div:nth-child(2) > :first-child { max-width:var(--solo-frame-max); } }
+
+.check :global(#check) { background:var(--bg); }
+.check.alt :global(#check) { background:var(--bg-2); }
