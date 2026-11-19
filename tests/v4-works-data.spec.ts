@@ -30,3 +30,8 @@ test('пустые исходники и один оставшийся кадр'
   expect(coverFor(work)).toEqual(work.frames[1]);
   expect(verifiedStoryFor({slug:'missing' as typeof work.slug})).toBeUndefined();
 });
+
+test('количество кадров склоняется для малых и больших серий', async () => {
+  const {frameCount} = await import('../components/v4/works/model');
+  expect([1,2,5,11,21,60].map(frameCount)).toEqual(['1 кадр','2 кадра','5 кадров','11 кадров','21 кадр','60 кадров']);
+});
