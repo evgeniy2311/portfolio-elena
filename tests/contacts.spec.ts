@@ -3,7 +3,7 @@ import { contactLinks, intentMessages, safeTelegram, safeWhatsapp, telegramHref,
 import { go, isPages } from "./helpers/navigation";
 
 /*
- * Контакты: честные состояния без подтверждённых адресов и готовые ссылки с сообщением.
+ * Контакты: подтверждённый Telegram и готовые ссылки с сообщением.
  * Тестовые адреса даёт dev-стенд состояний на 3001 (NEXT_PUBLIC_QA_FIXTURE=contacts), в сборку они не попадают.
  */
 
