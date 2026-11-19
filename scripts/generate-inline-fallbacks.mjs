@@ -14,6 +14,7 @@ const root = rootArg < 0 ? path.resolve(path.dirname(fileURLToPath(import.meta.u
 // Предзагрузка и next/font должны указывать на байт-в-байт один файл.
 if (!fs.readFileSync(path.join(root, 'app/fonts/science-cyrillic.woff2')).equals(fs.readFileSync(path.join(root, 'app/fonts/science_cyrillic.woff2')))) throw new Error('Файл предзагрузки Science Gothic устарел');
 const fontFromBuffer = createRequire(import.meta.url)('next/dist/compiled/@next/font/dist/fontkit').default;
+const { getFallbackMetricsFromFontFile } = createRequire(import.meta.url)('next/dist/compiled/@next/font/dist/local/get-fallback-metrics-from-font-file');
 const specs = JSON.parse(fs.readFileSync(path.join(root, 'app/lab/font-exact-sources.json'), 'utf8'));
 const percent = value => `${(value * 100).toFixed(2)}%`;
 let result = '/* Создано scripts/generate-inline-fallbacks.mjs из локальных файлов шрифтов. */\n';
@@ -37,6 +38,11 @@ for (const { family, range, files } of specs) {
     const weight = [...weights].sort((a, b) => Number(a) - Number(b)).join(' ');
     result += `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,${data.toString('base64')}) format("woff2");font-weight:${weight};font-style:normal;font-display:swap;unicode-range:${range};size-adjust:${percent(em / em)};ascent-override:${percent(font.ascent / em)};descent-override:${percent(-font.descent / em)};line-gap-override:${percent(font.lineGap / em)}}\n`;
   }
+}
+// Знаки вне встроенных диапазонов получают те же метрики Arial, что и раньше через next/font.
+for (const [family, file] of [['golos-auto-fallback','golos-latin.woff2'],['ibm-auto-fallback','ibm-latin-400.woff2']]) {
+  const metrics = getFallbackMetricsFromFontFile(fontFromBuffer(fs.readFileSync(path.join(root, 'app/fonts', file))), 'sans-serif');
+  result += `@font-face{font-family:"${family}";src:local("${metrics.fallbackFont}");ascent-override:${metrics.ascentOverride};descent-override:${metrics.descentOverride};line-gap-override:${metrics.lineGapOverride};size-adjust:${metrics.sizeAdjust}}\n`;
 }
 const output = path.join(root, 'app/lab/font-exact.generated.css');
 if (process.argv.includes('--check')) {
