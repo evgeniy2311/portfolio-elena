@@ -27,7 +27,11 @@ type WorkCopy = {
   scenes: string[];
 };
 
-export type Work = WorkCopy & { source: WorkImage[]; frames: WorkImage[]; cover: WorkImage };
+export type Work = WorkCopy & {
+  source: WorkImage[]; frames: WorkImage[]; cover: WorkImage;
+  hiddenFrames?: number[]; crop?: "waist"; caseFrames?: [number, number, number];
+  funnel?: { frame: number; caption: string; alt: string }[];
+};
 
 const copy: WorkCopy[] = [
   {
@@ -188,10 +192,42 @@ const copy: WorkCopy[] = [
 // Превью на GitHub Pages живёт в подпапке, next/image сам её к src не добавляет (lib/media-path.ts).
 const withBase = (image: WorkImage): WorkImage => ({ ...image, src: withBasePath(image.src) });
 
+const additions: Partial<Record<WorkCopy["slug"], { cover?: number; hiddenFrames?: number[]; crop?: "waist"; caseFrames?: [number, number, number]; funnel?: Work["funnel"] }>> = {
+  "burgundy-coat-city": { caseFrames: [12, 8, 4], funnel: [
+    { frame: 1, caption: "Главный кадр: цвет и силуэт видны в выдаче сразу", alt: "Длинное бордовое пальто на модели в городе, главный кадр" },
+    { frame: 12, caption: "В полный рост на ходу: длина и посадка", alt: "Пальто в полный рост, модель идёт по улице" },
+    { frame: 8, caption: "Сбоку: спина и длина в профиль", alt: "Пальто сбоку, вид в профиль" },
+    { frame: 4, caption: "Крупно: пояс, пуговица, плотность шерсти", alt: "Крупный план пояса и пуговицы пальто" },
+    { frame: 6, caption: "Как носить: с серыми брюками и белой сумкой", alt: "Пальто с серыми брюками и белой сумкой" },
+  ] },
+  "burgundy-coat-interior": { caseFrames: [3, 5, 8] },
+  "black-coat-evening": { caseFrames: [12, 8, 3] },
+  "beige-windbreaker": { caseFrames: [12, 15, 11] },
+  "longsleeve-colors": { cover: 4, crop: "waist", caseFrames: [4, 10, 2] },
+  "pink-longsleeve": { cover: 10, hiddenFrames: [7, 8, 9] },
+  "yellow-trench": { hiddenFrames: [3, 4] },
+  "mint-windbreaker": { hiddenFrames: [3, 4, 6] },
+  "brown-pea-coat": { hiddenFrames: [3, 6] },
+};
+
+export function visibleFrames(work: Pick<Work, "frames" | "hiddenFrames">): WorkImage[] {
+  const hidden = new Set(work.hiddenFrames ?? []);
+  return work.frames.filter((image) => {
+    const number = image.src.match(/frame-(\d+)\.[^.]+$/)?.[1];
+    return !number || !hidden.has(Number(number));
+  });
+}
+
+export function coverFor(work: Pick<Work, "frames" | "hiddenFrames" | "cover">): WorkImage {
+  const visible = visibleFrames(work);
+  return visible.find((image) => image.src === work.cover?.src) ?? visible[0];
+}
+
 export const works: Work[] = copy.map((item) => {
   const files = media[item.slug];
   const frames = files.frames.map(withBase);
-  return { ...item, source: files.source.map(withBase), frames, cover: frames[0] };
+  const { cover, ...extra } = additions[item.slug] ?? {};
+  return { ...item, ...extra, source: files.source.map(withBase), frames, cover: frames[(cover ?? 1) - 1] };
 });
 
 export const workSlugs = works.map(({ slug }) => slug);
