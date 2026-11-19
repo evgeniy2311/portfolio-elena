@@ -34,19 +34,22 @@ test('переключение ширины и уменьшенного движ
   test.skip(info.project.name!=='desktop-1440','Достаточно одного десктопного браузера');
   test.setTimeout(90000);
   await page.addInitScript(()=>{const events:boolean[]=[];(window as typeof window & {motionEvents:boolean[]}).motionEvents=events;matchMedia('(scripting: enabled) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)').addEventListener('change',event=>events.push(event.matches));});
+  const settle=()=>page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   await page.setViewportSize({width:1023,height:768}); await page.goto('/#funnel'); const section=page.locator('#funnel'),stage=section.locator(':scope > div').first();
-  await expect(stage).toHaveCSS('position','static'); await expect(section.locator('[data-filled="true"]')).toHaveCount(5);
-  await page.setViewportSize({width:1024,height:768}); await expect(stage).toHaveCSS('position','sticky'); await expect(section).toHaveAttribute('data-enabled','true');
+  await expect(stage).toHaveCSS('position','static'); await expect(section).not.toHaveAttribute('data-enabled','true'); await expect(section.locator('[data-filled="true"]')).toHaveCount(5); await settle();
+  await page.setViewportSize({width:1024,height:768}); await expect(stage).toHaveCSS('position','sticky'); await expect(section).toHaveAttribute('data-enabled','true'); await settle();
   const tall=await section.evaluate(el=>el.getBoundingClientRect().height); expect(tall).toBeGreaterThanOrEqual(2400);
   await section.evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.clientHeight-el.firstElementChild!.clientHeight)*.55,behavior:'instant'})); await expect(section.locator('[data-filled="true"]')).toHaveCount(3);
-  await page.setViewportSize({width:1023,height:768}); await expect(stage).toHaveCSS('position','static'); await expect(section.locator('[data-filled="true"]')).toHaveCount(5);
-  await page.setViewportSize({width:1024,height:768}); await expect(stage).toHaveCSS('position','sticky'); await expect(section).toHaveAttribute('data-enabled','true');
+  await page.setViewportSize({width:1023,height:768}); await expect(stage).toHaveCSS('position','static'); await expect(section).not.toHaveAttribute('data-enabled','true'); await expect(section.locator('[data-filled="true"]')).toHaveCount(5); await settle();
+  await page.setViewportSize({width:1024,height:768}); await expect(stage).toHaveCSS('position','sticky'); await expect(section).toHaveAttribute('data-enabled','true'); await settle();
   for(let i=0;i<20;i++){
-    await page.emulateMedia({reducedMotion:'reduce'}); await expect(stage).toHaveCSS('position','static'); await expect(section).not.toHaveAttribute('data-enabled','true'); await expect(section.locator('[data-filled="true"]')).toHaveCount(5);
-    await page.emulateMedia({reducedMotion:'no-preference'}); await expect(stage).toHaveCSS('position','sticky'); await expect(section).toHaveAttribute('data-enabled','true');
+    let count=await page.evaluate(()=>(window as typeof window & {motionEvents:boolean[]}).motionEvents.length);
+    await page.emulateMedia({reducedMotion:'reduce'}); await expect.poll(()=>page.evaluate(n=>(window as typeof window & {motionEvents:boolean[]}).motionEvents.slice(n).includes(false),count)).toBe(true); await expect(stage).toHaveCSS('position','static'); await expect(section).not.toHaveAttribute('data-enabled','true'); await expect(section.locator('[data-filled="true"]')).toHaveCount(5); await settle();
+    count=await page.evaluate(()=>(window as typeof window & {motionEvents:boolean[]}).motionEvents.length);
+    await page.emulateMedia({reducedMotion:'no-preference'}); await expect.poll(()=>page.evaluate(n=>(window as typeof window & {motionEvents:boolean[]}).motionEvents.slice(n).includes(true),count)).toBe(true); await expect(stage).toHaveCSS('position','sticky'); await expect(section).toHaveAttribute('data-enabled','true'); await settle();
   }
   const events=await page.evaluate(()=>(window as typeof window & {motionEvents:boolean[]}).motionEvents);console.log('СОБЫТИЯ MATCHMEDIA',JSON.stringify(events));expect(events.slice(-40)).toEqual(Array.from({length:40},(_,i)=>i%2===1));
-  await page.setViewportSize({width:1023,height:768}); await expect(stage).toHaveCSS('position','static'); await expect(section.locator('[data-filled="true"]')).toHaveCount(5);
+  await page.setViewportSize({width:1023,height:768}); await expect(stage).toHaveCSS('position','static'); await expect(section).not.toHaveAttribute('data-enabled','true'); await expect(section.locator('[data-filled="true"]')).toHaveCount(5);
 });
 test('pageshow повторно измеряет сцену после восстановления',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1440','Достаточно одного десктопного браузера');
