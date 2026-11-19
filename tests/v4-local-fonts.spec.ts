@@ -20,14 +20,20 @@ test('HTML и CSS страниц не ссылаются на серверы ш�
 
 test('ссылка пропуска использует шрифт интерфейса',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1440');
- for(const route of ['/','/works','/works/black-coat-evening','/missing-font-test']){await page.goto(route);await page.evaluate(()=>document.fonts.ready);await page.keyboard.press('Tab');const link=page.locator('a.skip-link');await expect(link,route).toBeFocused();const family=await link.evaluate(e=>getComputedStyle(e).fontFamily);expect(family,route).toContain('golos_cyrillic');}
+ for(const route of ['/','/works','/works/black-coat-evening','/missing-font-test','/lab/film','/lab/hero-journal','/lab/v4-journal']){await page.goto(route);await page.evaluate(()=>document.fonts.ready);await page.keyboard.press('Tab');const link=page.locator('a.skip-link');await expect(link,route).toBeFocused();const family=await link.evaluate(e=>getComputedStyle(e).fontFamily);expect(family,route).toContain('golos_cyrillic');}
 });
 
 test('каждый предзагруженный шрифт используется на странице',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1440');
- for(const route of ['/','/works','/works/black-coat-evening','/missing-font-test']){
+ for(const route of ['/','/works',...works.map(work=>`/works/${work.slug}`),'/missing-font-test','/works/not-a-real-work','/lab/film','/lab/hero-night','/lab/hero-journal','/lab/v4-night','/lab/v4-journal']){
   await page.goto(route);await page.evaluate(()=>document.fonts.ready);
   const unused=await page.evaluate(()=>{const faces=[...document.fonts];const rules=[...document.styleSheets].flatMap(sheet=>{try{return [...sheet.cssRules]}catch{return []}}).filter((rule):rule is CSSFontFaceRule=>rule instanceof CSSFontFaceRule);return [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')].filter(link=>{const file=new URL(link.href).pathname.split('/').pop();return !rules.some(rule=>{const src=rule.style.getPropertyValue('src');if(!file||!src.includes(file))return false;const family=rule.style.getPropertyValue('font-family').replaceAll(/["']/g,'');const weight=rule.style.getPropertyValue('font-weight');return faces.some(face=>face.family.replaceAll(/["']/g,'')===family&&face.weight===weight&&face.status==='loaded')})}).map(link=>link.href)});
   expect(unused,route).toEqual([]);
  }
+});
+
+
+test('на 404 нет предупреждений о неиспользованной предзагрузке',async({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');test.setTimeout(45000);
+ for(const width of [390,1440])for(const route of ['/missing-font-test','/works/not-a-real-work']){const context=await browser.newContext({viewport:{width,height:900}});const page=await context.newPage();const warnings:string[]=[];page.on('console',message=>{if(message.type()==='warning'&&/preloaded.*not used/i.test(message.text()))warnings.push(message.text())});await page.goto(route);await page.waitForTimeout(4500);expect(warnings,`${route} ${width}`).toEqual([]);await context.close();}
 });

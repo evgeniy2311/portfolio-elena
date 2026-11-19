@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { metadataBase } from "@/lib/metadata-base";
-import { heroFontClass } from "./lab/fonts-v4";
+import { uiFontClass } from "./lab/fonts-v4";
 import "./globals.css";
 
 // Срабатывает до гидрации, поэтому ловит и ошибки первых кадров. Узлы не удаляет: только атрибуты.
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru" data-shell="night" suppressHydrationWarning className={heroFontClass.night}>
+    <html lang="ru" data-shell="night" suppressHydrationWarning className={uiFontClass}>
       <head>
         <style>{`html[data-shell="night"],html[data-shell="night"] body,html:has(main[data-theme="night"]),html:has(main[data-theme="night"]) body{background:#0d0d10;color:#f0ebe1}html[data-shell="legacy"],html[data-shell="legacy"] body,html:has(main:not([data-theme])),html:has(main:not([data-theme])) body{background:var(--canvas);color:var(--ink)}html:has(main[data-theme="night"]),html:has(main[data-theme="night"]) body{background:#0d0d10;color:#f0ebe1}html[data-shell="night"] .skip-link:focus-visible,html:has(main[data-theme="night"]) .skip-link:focus-visible{outline:2px solid #d4ff3a;outline-offset:3px}html:has(main[data-works-page]) .skip-link{padding:12px 16px;border-radius:2px;background:#f0ebe1;color:#0d0d10;font:500 14px var(--font-v4-ui),sans-serif}`}</style>
       </head>

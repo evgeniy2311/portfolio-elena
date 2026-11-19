@@ -104,7 +104,7 @@ test("кнопка связи: ночная тема, размер, фокус �
 test("локальные шрифты содержат нужные начертания и ось ширины", async ({ page }) => {
   await go(page, "/works"); await page.evaluate(() => document.fonts.ready);
   const faces = await page.evaluate(() => Array.from(document.fonts, face => ({family:face.family.replaceAll(/["']/g, ''),weight:face.weight,style:face.style,stretch:face.stretch})));
-  for(const family of ['golos_cyrillic','golos_latin','ibm_cyrillic','ibm_latin']) for(const weight of ['400','500']) expect(faces.some(face=>face.family===family && face.weight===weight && face.style==='normal'),`${family} ${weight}`).toBe(true);
+  for(const family of ['golos_cyrillic','golos_latin','ibm_cyrillic','ibm_latin']) for(const weight of family.startsWith('ibm')?['400']:['400','500']) expect(faces.some(face=>face.family===family && face.weight===weight && face.style==='normal'),`${family} ${weight}`).toBe(true);
   expect(faces.some(face=>face.family==='science_cyrillic' && face.weight==='100 900' && face.stretch==='50% 200%')).toBe(true);
   expect(faces.some(face=>/Cormorant|Manrope/i.test(face.family))).toBe(false);
 });
