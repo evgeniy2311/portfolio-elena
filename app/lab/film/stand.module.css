@@ -5,6 +5,8 @@
   font-family: system-ui, sans-serif;
 }
 
+.page h2 { font-family:system-ui,sans-serif; }
+
 .stage {
   display: grid;
   place-items: center;
