@@ -36,3 +36,12 @@ test('одиночный кадр ограничен половиной файл
   await context.close();
  }
 });
+
+test('воронка на странице выровнена по полю и по правому краю до 1024',async({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const width of [375,390,600,768,1023,1024,1440]){
+  const context=await browser.newContext({viewport:{width,height:1024}});const page=await context.newPage();await page.goto('/works/burgundy-coat-city');const section=page.locator('main > section').filter({hasText:'ВОРОНКА КАРТОЧКИ'});const heading=await section.locator('h2').boundingBox();const frames=section.locator('img');expect(await frames.count()).toBe(5);const first=await frames.nth(0).boundingBox();const third=await frames.nth(2).boundingBox();expect(Math.abs(first!.x-heading!.x),`${width}: левый край`).toBeLessThanOrEqual(1);
+  if(width<1024){expect(Math.abs(first!.x+first!.width-third!.x-third!.width),`${width}: правый край`).toBeLessThanOrEqual(1);expect(first!.width).toBeLessThanOrEqual(478)}
+  await context.close();
+ }
+});
