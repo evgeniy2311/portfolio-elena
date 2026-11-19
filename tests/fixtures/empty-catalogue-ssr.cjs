@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- серверный стенд подменяет загрузчик CommonJS. */
 const fs = require('fs');
 const path = require('path');
 const Module = require('module');
