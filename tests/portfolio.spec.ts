@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { works } from "../lib/works";
+import { works, visibleFrames } from "../lib/works";
 import { go, isPages, urlPattern } from "./helpers/navigation";
 
 const longestWork = [...works].sort((a, b) => b.frames.length - a.frames.length)[0];
@@ -90,22 +90,9 @@ test("архив показывает все работы и фильтрует 
   await expect(cards).toHaveCount(works.length);
 });
 
-test("телефон с карточкой листается до последнего кадра кнопками и клавиатурой", async ({ page }) => {
+test("серия показывает все видимые кадры", async ({ page }) => {
   await go(page, `/works/${longestWork.slug}`);
-  const total = longestWork.frames.length;
-  const next = page.getByRole("button", { name: "Следующий кадр" });
-  const previous = page.getByRole("button", { name: "Предыдущий кадр" });
-  await expect(previous).toBeDisabled();
-
-  for (let step = 2; step <= total; step += 1) {
-    await next.click();
-    await expect(page.getByText(`Кадр ${step} из ${total}`)).toBeVisible();
-  }
-  await expect(next).toBeDisabled();
-
-  await page.getByRole("region", { name: /Воронка карточки/ }).focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(page.getByText(`Кадр ${total - 1} из ${total}`)).toBeVisible();
+  await expect(page.locator("#series img")).toHaveCount(visibleFrames(longestWork).length);
 });
 
 test("вопросы раскрываются с клавиатуры", async ({ page }) => {

@@ -7,7 +7,7 @@ import { go } from "./helpers/navigation";
  * первый экран или контакты. Скрытая панель недоступна для Tab.
  */
 
-const bar = (page: Page) => page.locator("[data-mobile-cta]");
+const bar = (page: Page) => page.locator("[data-v4-bottom-bar]");
 const narrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
 
 async function scrollTo(page: Page, y: number) {
@@ -34,19 +34,17 @@ async function settleScroll(page: Page) {
 
 async function expectHidden(page: Page) {
   await expect(bar(page)).toBeHidden();
-  await expect.poll(() => bar(page).evaluate((element) => getComputedStyle(element).visibility === "hidden" || getComputedStyle(element).display === "none")).toBe(true);
 }
 
 for (const route of ["/works", "/works/burgundy-coat-city"]) {
   test(`${route}: панель после первого экрана, скрыта при контактах`, async ({ page }) => {
     await go(page, route);
-    await expect(page.locator("html")).toHaveAttribute("data-cta", /show|hide/);
     if (!narrow(page)) {
       await expect(bar(page)).toBeHidden();
       return;
     }
     await expectHidden(page);
-    const firstBottom = await page.locator("[data-first-screen]").evaluate((element) => element.getBoundingClientRect().bottom + window.scrollY);
+    const firstBottom = await page.locator("[data-v4-hero]").evaluate((element) => element.getBoundingClientRect().bottom + window.scrollY);
     await scrollTo(page, firstBottom + 20);
     await expect(bar(page)).toBeVisible();
     await page.locator("#contact").scrollIntoViewIfNeeded();

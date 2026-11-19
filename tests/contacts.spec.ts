@@ -7,11 +7,11 @@ import { go, isPages } from "./helpers/navigation";
  * Тестовые адреса даёт dev-стенд состояний на 3001 (NEXT_PUBLIC_QA_FIXTURE=contacts), в сборку они не попадают.
  */
 
-test("/works: подтверждённый Telegram и недоступный WhatsApp", async ({ page }) => {
+test("/works: подтверждённый Telegram без WhatsApp", async ({ page }) => {
   await go(page, "/works");
   const block = page.locator("#contact");
-  await expect(block.getByRole("link", { name: "Написать в Telegram" })).toHaveAttribute("href", telegramHref("project")!);
-  await expect(block.getByRole("button", { name: "WhatsApp: ссылка скоро появится" })).toHaveAttribute("aria-disabled", "true");
+  await expect(block.getByRole("link", { name: "Получить 2 кадра бесплатно" })).toHaveAttribute("href", telegramHref("trial")!);
+  await expect(block.getByText(/WhatsApp/)).toHaveCount(0);
 });
 
 test.describe("правила адресов", () => {
@@ -61,21 +61,11 @@ test.describe("стенд с тестовыми контактами", () => {
   test("Telegram и WhatsApp: готовые ссылки с сообщением, новая вкладка, noopener; номера на странице нет", async ({ page }) => {
     await page.goto("/works");
     const block = page.locator("#contact");
-    const telegram = block.getByRole("link", { name: "Написать в Telegram" });
-    const whatsapp = block.getByRole("link", { name: "Написать в WhatsApp" });
-    await expect(telegram).toHaveAttribute("href", `https://t.me/qa_fixture_sentinel?text=${encodeURIComponent(intentMessages.project)}`);
-    await expect(whatsapp).toHaveAttribute("href", `https://wa.me/10000000000?text=${encodeURIComponent(intentMessages.project)}`);
-    for (const link of [telegram, whatsapp]) {
-      await expect(link).toHaveAttribute("target", "_blank");
-      await expect(link).toHaveAttribute("rel", /noopener/);
-    }
-    await expect(block.locator("[aria-disabled='true']")).toHaveCount(0);
-    await expect(page.locator("#contact-pending")).toHaveCount(0);
-    expect(await page.locator("body").innerText()).not.toContain("10000000000");
-    await expect(block).not.toContainText("Или на почту");
-    // Пробная кнопка ведёт в Telegram с сообщением пробы.
-    const trial = page.locator("main a", { hasText: /2 кадра бесплатно/ }).first();
-    await expect(trial).toHaveAttribute("href", `https://t.me/qa_fixture_sentinel?text=${encodeURIComponent(intentMessages.trial)}`);
+    const telegram = block.getByRole("link", { name: "Получить 2 кадра бесплатно" });
+    await expect(telegram).toHaveAttribute("href", `https://t.me/qa_fixture_sentinel?text=${encodeURIComponent(intentMessages.trial)}`);
+    await expect(telegram).toHaveAttribute("target", "_blank");
+    await expect(telegram).toHaveAttribute("rel", /noopener/);
+    await expect(block.getByText(/WhatsApp/)).toHaveCount(0);
   });
 });
 
