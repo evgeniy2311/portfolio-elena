@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const theme of ['journal', 'night']) for (const failure of ['throw', 'null'] as const) {
+for (const theme of ['night']) for (const failure of ['throw', 'null'] as const) {
   test(`${theme}: запасной режим canvas ${failure}`, async ({ page }) => {
     test.setTimeout(90000);
     const errors: string[] = [];
@@ -10,7 +10,7 @@ for (const theme of ['journal', 'night']) for (const failure of ['throw', 'null'
     await page.addInitScript(mode => {
       HTMLCanvasElement.prototype.getContext = function () { if (mode === 'throw') throw new Error('canvas unavailable'); return null; } as typeof HTMLCanvasElement.prototype.getContext;
     }, failure);
-    await page.goto(`/lab/v4-${theme}`, {waitUntil:'networkidle'});
+    await page.goto('/', {waitUntil:'networkidle'});
     await expect(page.locator('#funnel')).toHaveAttribute('data-enabled', 'true');
     for (const selector of ['#funnel', '#works', '#steps', '#check', '#contact']) {
       const section = page.locator(selector); await section.scrollIntoViewIfNeeded();
@@ -33,7 +33,7 @@ test('ошибка drawImage удаляет canvas и оставляет кад�
   await page.setViewportSize({width:1440,height:900});
   const errors:string[]=[]; page.on('pageerror',e=>errors.push(e.message)); page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.addInitScript(() => { const original=CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage=function(this:CanvasRenderingContext2D,...args:Parameters<typeof original>){if(this.canvas.closest('#steps')) throw new Error('draw unavailable'); return original.apply(this,args);} as typeof original; });
-  await page.goto('/lab/v4-journal',{waitUntil:'networkidle'}); await expect(page.locator('#funnel')).toHaveAttribute('data-enabled','true');
+  await page.goto('/',{waitUntil:'networkidle'}); await expect(page.locator('#funnel')).toHaveAttribute('data-enabled','true');
   const section=page.locator('#steps'); await section.scrollIntoViewIfNeeded(); await expect(section).toHaveAttribute('data-steps-entered','true');
   await expect.poll(()=>section.locator('img').evaluateAll(els=>els.every(e=>(e as HTMLImageElement).complete&&(e as HTMLImageElement).naturalWidth>0))).toBeTruthy();
   await page.waitForTimeout(2600); await expect(section.locator('canvas')).toHaveCount(0); for(const img of await section.locator('img').all()) await expect(img).toBeVisible(); expect(errors).toEqual([]);
@@ -47,7 +47,7 @@ test('кадры не зависят от getImageData и image.decode', async (
     const pixels=CanvasRenderingContext2D.prototype.getImageData;
     CanvasRenderingContext2D.prototype.getImageData=function(this:CanvasRenderingContext2D,...args:Parameters<typeof pixels>){if(this.canvas.closest('#steps'))throw new Error('pixels unavailable');return pixels.apply(this,args);};
   });
-  await page.goto('/lab/v4-journal',{waitUntil:'networkidle'}); await expect(page.locator('#funnel')).toHaveAttribute('data-enabled','true');
+  await page.goto('/',{waitUntil:'networkidle'}); await expect(page.locator('#funnel')).toHaveAttribute('data-enabled','true');
   const section=page.locator('#steps'); await section.scrollIntoViewIfNeeded(); await expect(section).toHaveAttribute('data-steps-entered','true'); await page.waitForTimeout(2600);
   const imgs=section.locator('img'); await expect(imgs).toHaveCount(6); await expect.poll(()=>imgs.evaluateAll(es=>es.every(e=>(e as HTMLImageElement).naturalWidth>0))).toBeTruthy();
   for(const image of await imgs.all()) await expect(image).toBeVisible(); expect(errors).toEqual([]);
