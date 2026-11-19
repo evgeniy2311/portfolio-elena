@@ -1,0 +1,9 @@
+@font-face { font-family:"v4-golos-fallback"; src:local("Arial"); ascent-override:90.27%; descent-override:20.26%; line-gap-override:0%; size-adjust:108.57%; }
+@font-face { font-family:"v4-ibm-fallback"; src:local("Arial"); ascent-override:76.16%; descent-override:20.43%; line-gap-override:0%; size-adjust:134.59%; }
+@font-face { font-family:"v4-noto-fallback"; src:local("Times New Roman"); ascent-override:91.24%; descent-override:25.01%; line-gap-override:0%; size-adjust:117.17%; }
+.fonts {
+  --font-v4-ui: var(--v4-golos-cyrillic-ext), var(--v4-golos-cyrillic), var(--v4-golos-latin-ext), var(--v4-golos-latin), "v4-golos-fallback";
+  --font-v4-mono: var(--v4-ibm-cyrillic-ext), var(--v4-ibm-cyrillic), var(--v4-ibm-symbols2), var(--v4-ibm-vietnamese), var(--v4-ibm-latin-ext), var(--v4-ibm-latin), "v4-ibm-fallback";
+  --font-v4-name-journal: var(--v4-noto-cyrillic-ext), var(--v4-noto-cyrillic), var(--v4-noto-greek-ext), var(--v4-noto-greek), var(--v4-noto-vietnamese), var(--v4-noto-latin-ext), var(--v4-noto-latin), "v4-noto-fallback";
+  --font-v4-name-night: var(--v4-science-cyrillic-ext), var(--v4-science-cyrillic), var(--v4-science-vietnamese), var(--v4-science-latin-ext), var(--v4-science-latin);
+}
