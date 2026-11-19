@@ -41,3 +41,9 @@ test('все виды недоступных изображений работ �
   for(const selector of selectors){const images=page.locator(selector);expect(await images.count(),selector).toBeGreaterThan(0);for(const image of await images.all()){const color=await image.evaluate(e=>getComputedStyle(e).backgroundColor);expect(color,selector).not.toBe('rgb(236, 229, 219)')}}
  }
 });
+
+test('скрытые кадры отсутствуют и в исходном HTML всех страниц',async({request},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ const paths=['/','/works',...works.map(work=>`/works/${work.slug}`)];
+ for(const path of paths){const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();for(const work of works)for(const number of work.hiddenFrames??[]){const stem=`${work.slug}/frame-${String(number).padStart(2,'0')}`;expect(html,`${path}: ${stem}`).not.toContain(stem)}}
+});
