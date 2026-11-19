@@ -176,6 +176,10 @@ for(const theme of ['night']) test(`${theme}: поворот в сцене и п
  for(const viewport of [{width:844,height:390},{width:390,height:844}]){await page.setViewportSize(viewport);await page.waitForTimeout(500);expect(Math.abs((await p())-before)).toBeLessThan(.02)}
  await scene.evaluate(el=>scrollTo({top:(el as HTMLElement).offsetHeight+400,behavior:'instant'}));await page.waitForTimeout(600);const y=await page.evaluate(()=>scrollY);await page.setViewportSize({width:844,height:390});await page.waitForTimeout(500);expect(await page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(y-2);await context.close();
 });
+test('фон загруженного портрета использует токен ночной темы',async({page})=>{
+ await page.goto('/');const image=page.locator('#about img');await image.scrollIntoViewIfNeeded();
+ await expect(image).toHaveCSS('background-color','rgb(23, 23, 28)');expect(await image.evaluate(el=>getComputedStyle(el).getPropertyValue('--bg-2').trim())).toBe('#17171c');
+});
 for(const theme of ['night']) test(`${theme}: портрет при ошибке использует цвет темы`,async({page})=>{
  await page.route(/\/.*(?:elena|portrait|about).*\.(?:avif|webp|jpg|png)(?:\?.*)?$/i,route=>route.abort());await page.goto((theme === 'night' ? '/' : '/'));const img=page.locator('#about img');await img.scrollIntoViewIfNeeded();
  await expect.poll(()=>img.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth===0)).toBe(true);const result=await img.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,token:getComputedStyle(el).getPropertyValue('--bg-2').trim(),picture:getComputedStyle(el.parentElement!).display}));expect(result.bg).toBe(theme==='night'?'rgb(23, 23, 28)':'rgb(230, 228, 222)');expect(result.picture).toBe('contents');
