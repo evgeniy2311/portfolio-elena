@@ -18,7 +18,7 @@ const { getFallbackMetricsFromFontFile } = createRequire(import.meta.url)('next/
 const specs = JSON.parse(fs.readFileSync(path.join(root, 'app/lab/font-exact-sources.json'), 'utf8'));
 const percent = value => `${(value * 100).toFixed(2)}%`;
 let result = '/* Создано scripts/generate-inline-fallbacks.mjs из локальных файлов шрифтов. */\n';
-for (const { family, range, files } of specs) {
+for (const { family, range, files, preserveAdvance } of specs) {
   if (!family || !range || !files?.length) throw new Error('Не найдены семейство, файлы или unicode-range');
   const byPath = new Map();
   for (const { path: relative, weight } of files) {
@@ -34,9 +34,13 @@ for (const { family, range, files } of specs) {
     const em = font.unitsPerEm;
     if (!(em > 0) || ![font.ascent, font.descent, font.lineGap].every(Number.isFinite)) throw new Error(`Нет метрик шрифта: ${file}`);
     if (weights.length > 1 && !font.variationAxes?.wght) throw new Error(`Несколько весов требуют переменного файла: ${file}`);
-    // Резервное лицо содержит те же байты, поэтому его масштаб равен отношению em к em.
+    // У стрелок сохраняем место прежнего знака: один em Arial с поправкой next/font.
+    const arrows = preserveAdvance ? [0x2190, 0x2192].map(code => font.glyphForCodePoint(code).advanceWidth) : [];
+    const fallback = preserveAdvance ? getFallbackMetricsFromFontFile(fontFromBuffer(fs.readFileSync(path.join(root, 'app/fonts/golos-latin.woff2'))), 'sans-serif') : null;
+    if (fallback && ([0x2190, 0x2192].some(code => !font.hasGlyphForCodePoint(code)) || !arrows[0] || arrows[0] !== arrows[1])) throw new Error(`Нет обеих стрелок одинаковой ширины: ${file}`);
+    const scale = fallback ? parseFloat(fallback.sizeAdjust) / 100 * em / arrows[0] : 1;
     const weight = [...weights].sort((a, b) => Number(a) - Number(b)).join(' ');
-    result += `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,${data.toString('base64')}) format("woff2");font-weight:${weight};font-style:normal;font-display:swap;unicode-range:${range};size-adjust:${percent(em / em)};ascent-override:${percent(font.ascent / em)};descent-override:${percent(-font.descent / em)};line-gap-override:${percent(font.lineGap / em)}}\n`;
+    result += `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,${data.toString('base64')}) format("woff2");font-weight:${weight};font-style:normal;font-display:swap;unicode-range:${range};size-adjust:${percent(scale)};ascent-override:${percent(font.ascent / (em * scale))};descent-override:${percent(-font.descent / (em * scale))};line-gap-override:${percent(font.lineGap / (em * scale))}}\n`;
   }
 }
 // Знаки вне встроенных диапазонов получают те же метрики Arial, что и раньше через next/font.

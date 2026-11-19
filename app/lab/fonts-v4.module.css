@@ -5,9 +5,10 @@
   --v4-golos-latin: "golos_latin";
   --v4-ibm-cyrillic: "ibm_cyrillic";
   --v4-ibm-latin: "ibm_latin";
+  --v4-golos-arrows: "golos_arrows";
   --v4-golos-auto-fallback: "golos-auto-fallback";
   --v4-ibm-auto-fallback: "ibm-auto-fallback";
-  --font-v4-ui: var(--v4-golos-cyrillic-ext), var(--v4-golos-cyrillic), var(--v4-golos-latin-ext), var(--v4-golos-latin), var(--v4-golos-auto-fallback);
+  --font-v4-ui: var(--v4-golos-cyrillic-ext), var(--v4-golos-cyrillic), var(--v4-golos-latin-ext), var(--v4-golos-latin), var(--v4-golos-arrows), var(--v4-golos-auto-fallback);
   --font-v4-mono: var(--v4-ibm-cyrillic-ext), var(--v4-ibm-cyrillic), var(--v4-ibm-symbols2), var(--v4-ibm-vietnamese), var(--v4-ibm-latin-ext), var(--v4-ibm-latin), var(--v4-ibm-auto-fallback);
   --font-v4-name-journal: var(--v4-noto-cyrillic-ext), var(--v4-noto-cyrillic), var(--v4-noto-greek-ext), var(--v4-noto-greek), var(--v4-noto-vietnamese), var(--v4-noto-latin-ext), var(--v4-noto-latin);
   --font-v4-name-night: var(--v4-science-cyrillic-ext), var(--v4-science-cyrillic), var(--v4-science-vietnamese), var(--v4-science-latin-ext), var(--v4-science-latin);

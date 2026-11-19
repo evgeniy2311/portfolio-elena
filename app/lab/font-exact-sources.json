@@ -46,5 +46,20 @@
         "weight": "400"
       }
     ]
+  },
+  {
+    "family": "golos_arrows",
+    "range": "U+2190, U+2192",
+    "preserveAdvance": true,
+    "files": [
+      {
+        "path": "../fonts/golos-arrows.woff2",
+        "weight": "400"
+      },
+      {
+        "path": "../fonts/golos-arrows.woff2",
+        "weight": "500"
+      }
+    ]
   }
 ]
