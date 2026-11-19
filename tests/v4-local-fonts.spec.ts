@@ -17,3 +17,8 @@ test('HTML и CSS страниц не ссылаются на серверы ш�
  expect(styles.size).toBeGreaterThan(0);
  for(const url of styles){const response=await request.get(url);expect(response.status(),url).toBe(200);expect(await response.text(),url).not.toMatch(/fonts\.(?:googleapis|gstatic)\.com/i)}
 });
+
+test('ссылка пропуска использует шрифт интерфейса',async({page},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const route of ['/','/works','/works/black-coat-evening','/missing-font-test']){await page.goto(route);await page.evaluate(()=>document.fonts.ready);await page.keyboard.press('Tab');const link=page.locator('a.skip-link');await expect(link,route).toBeFocused();const family=await link.evaluate(e=>getComputedStyle(e).fontFamily);expect(family,route).toContain('golos_cyrillic');}
+});
