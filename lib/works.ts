@@ -203,7 +203,7 @@ const additions: Partial<Record<WorkCopy["slug"], { cover?: number; hiddenFrames
   "burgundy-coat-interior": { caseFrames: [3, 5, 8] },
   "black-coat-evening": { caseFrames: [12, 8, 3] },
   "beige-windbreaker": { caseFrames: [12, 15, 11] },
-  "longsleeve-colors": { cover: 4, crop: "waist", caseFrames: [4, 10, 2] },
+  "longsleeve-colors": { cover: 4, hiddenFrames: [8], crop: "waist", caseFrames: [4, 10, 2] },
   "pink-longsleeve": { cover: 10, hiddenFrames: [7, 8, 9] },
   "yellow-trench": { hiddenFrames: [3, 4] },
   "mint-windbreaker": { hiddenFrames: [3, 4, 6] },
