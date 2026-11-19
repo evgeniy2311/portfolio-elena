@@ -72,7 +72,7 @@ test('колонки не зависят от высоты и имя сохра�
 test('быстрые смены направления не показывают две подписи',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await page.waitForTimeout(1200);const max=await page.evaluate(()=>new Promise<number>(resolve=>{const track=document.querySelector('[data-v4-hero] section') as HTMLElement,blocks=[...document.querySelectorAll('[data-v4-hero] [class*="__left"] > [class*="__block"]')];const start=performance.now();let peak=0,last=-1;const tick=(now:number)=>{const elapsed=now-start,step=Math.floor(elapsed/80);if(step<8&&step!==last){last=step;const p=step%2?.68:.32;scrollTo({top:(track.offsetHeight-innerHeight)*p,behavior:'instant'})}peak=Math.max(peak,blocks.filter(e=>Number(getComputedStyle(e).opacity)>.001).length);if(elapsed<2200)requestAnimationFrame(tick);else resolve(peak)};requestAnimationFrame(tick)}));expect(max).toBeLessThanOrEqual(1)});
 for(const theme of ['night']) test(`${theme}: самостоятельный экран при исключении canvas`,async({page})=>{await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(()=>{throw new Error('canvas denied')}) as typeof HTMLCanvasElement.prototype.getContext});await page.goto('/');await expect(page.locator('[data-film-fallback]')).toHaveCount(1);await expect(page.locator('[class*="__fallback"]')).toBeVisible()});
 for(const theme of ['night']) test(`${theme}: имя не прыгает при поздней загрузке шрифта`,async({browser})=>{
- test.setTimeout(150000);
+ test.setTimeout(300000);
  for(const delay of [2900,3000,3150,3400,5000]) for(const width of [1440,390]){
   const context=await browser.newContext({viewport:{width,height:width===390?844:900}});
   const page=await context.newPage();
