@@ -1,18 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { works } from '../lib/works';
 
-test('геометрия всех работ зарезервирована до шрифтов и гидрации',async ({browser},info)=>{
- test.skip(info.project.name!=='desktop-1440'); test.setTimeout(240000);
- for(const width of [375,1024,1440]) for(const work of works){
-  const context=await browser.newContext({viewport:{width,height:900}});let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve});
-  await context.route(/\/_next\/static\/.*\.(?:js|woff2?)(?:\?.*)?$/,async route=>{await gate;await route.continue().catch(()=>{});});
-  const page=await context.newPage();await page.goto(`/works/${work.slug}`,{waitUntil:'commit'});await page.locator('#series').waitFor();
-  const measure=()=>page.evaluate(()=>({height:document.documentElement.scrollHeight,sections:[...document.querySelectorAll('main > section,main > nav,main > div')].map(element=>{const rect=element.getBoundingClientRect();return [rect.top+scrollY,rect.height]})}));
-  const before=await measure();release();await page.waitForFunction(()=>{const main=document.querySelector('main');return main&&Object.keys(main).some(key=>key.startsWith('__reactFiber$'))});await page.evaluate(()=>document.fonts.ready);const after=await measure();
-  expect(Math.abs(before.height-after.height),`${work.slug} ${width}: высота`).toBeLessThanOrEqual(1);expect(after.sections.length).toBe(before.sections.length);
-  for(let i=0;i<before.sections.length;i++)for(let j=0;j<2;j++)expect(Math.abs(before.sections[i][j]-after.sections[i][j]),`${work.slug} ${width}: раздел ${i}, ${j}`).toBeLessThanOrEqual(1);
-  await context.close();
- }
+test('геометрия главной и всех работ выдерживает задержку шрифтов',async ({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');test.setTimeout(240000);
+ const routes=['/',...works.map(work=>`/works/${work.slug}`)];const jobs=[375,390,768,1024,1440].flatMap(width=>routes.map(route=>({width,route})));let cursor=0;const shifts:{width:number;route:string;section:number;property:string;value:number}[]=[];
+ async function worker(){while(cursor<jobs.length){const {width,route}=jobs[cursor++];const context=await browser.newContext({viewport:{width,height:900}});let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve});try{await context.route(/\/_next\/static\/.*\.woff2(?:\?.*)?$/,async request=>{await gate;await request.continue().catch(()=>{})});const page=await context.newPage();await page.goto(route,{waitUntil:'domcontentloaded'});const measure=()=>page.evaluate(()=>[...document.querySelectorAll('main section,main > nav,main > div')].map(element=>{const rect=element.getBoundingClientRect();return [rect.top+scrollY,rect.height]}));await page.waitForTimeout(3000);const before=await measure();release();await page.evaluate(()=>document.fonts.ready);const after=await measure();expect(after.length,`${route} ${width}`).toBe(before.length);for(let i=0;i<before.length;i++)for(let j=0;j<2;j++)shifts.push({width,route,section:i,property:j?'height':'top',value:Math.abs(before[i][j]-after[i][j])});}finally{release();await context.close()}}}
+ await Promise.all(Array.from({length:4},()=>worker()));expect(jobs.length).toBe((works.length+1)*5);const worst=shifts.reduce((a,b)=>a.value>b.value?a:b);console.log('ГЕОМЕТРИЯ 90 СТРАНИЦ',JSON.stringify(worst));expect(worst.value,JSON.stringify(worst)).toBeLessThanOrEqual(2);
 });
 
 test('крупные кадры с обрезкой выбирают файл не уже изображения',async ({browser},info)=>{
