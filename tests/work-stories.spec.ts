@@ -22,3 +22,11 @@ test('подтверждённые истории имеют исходники 
  const confirmed=works.filter(work=>verifiedStoryFor(work));expect(confirmed.length).toBeGreaterThan(0);
  for(const work of confirmed){expect(work.source.length,work.slug).toBeGreaterThan(0);expect(verifiedStoryFor(work)?.did?.trim(),work.slug).toBeTruthy()}
 });
+
+test('полное число кадров в заголовке совпадает с текстом на странице',async({page},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const slug of ['yellow-trench','brown-pea-coat','pink-longsleeve']){
+  const work=works.find(item=>item.slug===slug)!;await page.goto(`/works/${slug}`);const text=await page.locator('main > section').nth(1).innerText();const named=framesClaimed(text.replace(/\u00a0/g,' '));expect(named,slug).toBe(work.frames.length);
+  const title=await page.locator('#series h2').innerText();const match=title.match(/(\d+)\s+из\s+(\d+)\s+кадр/);expect(match,slug).not.toBeNull();expect(Number(match![2]),slug).toBe(named);expect(Number(match![1]),slug).toBe(work.frames.length-(work.hiddenFrames?.length??0));
+ }
+});
