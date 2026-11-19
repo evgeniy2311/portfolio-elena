@@ -15,9 +15,12 @@ test('резервные шрифты вычислены из текущих ф�
  const fixture=fs.mkdtempSync(path.join(os.tmpdir(),'elena-fonts-'));
  try{
   fs.mkdirSync(path.join(fixture,'app/fonts'),{recursive:true});fs.mkdirSync(path.join(fixture,'app/lab'),{recursive:true});
-  for(const file of ['golos-cyrillic.woff2','golos-latin.woff2','ibm-cyrillic-400.woff2','ibm-latin-400.woff2','science-cyrillic.woff2','science_cyrillic.woff2'])fs.copyFileSync(path.join(root,'app/fonts',file),path.join(fixture,'app/fonts',file));
+  for(const file of ['golos-cyrillic.woff2','golos-latin.woff2','golos-arrows.woff2','ibm-cyrillic-400.woff2','ibm-latin-400.woff2','science-cyrillic.woff2','science_cyrillic.woff2'])fs.copyFileSync(path.join(root,'app/fonts',file),path.join(fixture,'app/fonts',file));
   for(const file of ['font-exact-sources.json','font-exact.generated.css'])fs.copyFileSync(path.join(root,'app/lab',file),path.join(fixture,'app/lab',file));
   fs.copyFileSync(path.join(fixture,'app/fonts/golos-latin.woff2'),path.join(fixture,'app/fonts/golos-cyrillic.woff2'));
   const check=spawnSync(process.execPath,[script,'--check','--root',fixture],{encoding:'utf8'});expect(check.status).toBe(1);expect(check.stderr).toContain('устарели');
+  fs.copyFileSync(path.join(root,'app/fonts/golos-cyrillic.woff2'),path.join(fixture,'app/fonts/golos-cyrillic.woff2'));
+  fs.copyFileSync(path.join(fixture,'app/fonts/golos-latin.woff2'),path.join(fixture,'app/fonts/golos-arrows.woff2'));
+  const arrows=spawnSync(process.execPath,[script,'--check','--root',fixture],{encoding:'utf8'});expect(arrows.status).not.toBe(0);expect(arrows.stderr).toContain('стрелок');
  }finally{fs.rmSync(fixture,{recursive:true,force:true});}
 });
