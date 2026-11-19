@@ -45,3 +45,8 @@ test('воронка на странице выровнена по полю и �
   await context.close();
  }
 });
+
+test('соседние разделы каждой работы чередуют фоны',async({page},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const work of works){await page.goto(`/works/${work.slug}`);const colors=await page.evaluate(()=>[...document.querySelectorAll('main > section:not(#contact), main > div > section#check')].map(element=>{let node:Element|null=element;while(node){const color=getComputedStyle(node).backgroundColor;if(color!=='rgba(0, 0, 0, 0)'&&color!=='transparent')return color;node=node.parentElement}return ''}));expect(colors.length,work.slug).toBeGreaterThanOrEqual(3);for(let i=1;i<colors.length;i++)expect(colors[i],`${work.slug}: ${i-1}/${i}`).not.toBe(colors[i-1]);const nav=page.locator('main > nav[aria-label="Работы"]');await expect(nav).toHaveCSS('border-top-width','1px');}
+});
