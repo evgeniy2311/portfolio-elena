@@ -133,3 +133,9 @@ export function quoteOf(story: WorkStory): string | null {
   const match = story.task.match(/«([^»]+)»/);
   return match ? match[1] : null;
 }
+
+/** Только проверенная история; запасной текст не превращается в подтверждённый кейс. */
+export function verifiedStoryFor(work: Pick<Work, "slug">): WorkStory | undefined {
+  const story = stories[work.slug];
+  return story && !story.draft && story.task.trim() && story.result.trim() ? story : undefined;
+}

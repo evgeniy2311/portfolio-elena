@@ -15,3 +15,18 @@ test('серии любой длины сохраняют все видимые 
   const frames = Array.from({length:60}, (_, i) => ({src:`/frame-${String(i + 1).padStart(2,'0')}.webp`,width:955,height:1280}));
   expect(visibleFrames({...work,frames,hiddenFrames:[2,59]})).toHaveLength(58);
 });
+
+test('сто работ и фильтр не теряют элементы', async () => {
+  const { worksInCategory } = await import('../components/v4/works/model');
+  const items = Array.from({length:100}, (_,i)=>({...works[i % works.length],slug:`test-${i}` as typeof works[number]['slug']}));
+  expect(worksInCategory(items, null)).toHaveLength(100);
+  expect(worksInCategory(items, 'coats')).toHaveLength(items.filter(work => work.category === 'coats').length);
+});
+
+test('пустые исходники и один оставшийся кадр', async () => {
+  const { verifiedStoryFor } = await import('../lib/work-stories');
+  const work = {...works[0], source:[], frames:works[0].frames.slice(0,2), hiddenFrames:[1]};
+  expect(visibleFrames(work)).toHaveLength(1);
+  expect(coverFor(work)).toEqual(work.frames[1]);
+  expect(verifiedStoryFor({slug:'missing' as typeof work.slug})).toBeUndefined();
+});
