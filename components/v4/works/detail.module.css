@@ -49,3 +49,4 @@
 }
 
 .check h2 { max-width:18em; }
+.sources img[data-photo],.more img[data-photo],.thumb img[data-photo] { background-color:var(--bg); }

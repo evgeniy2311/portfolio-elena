@@ -28,3 +28,4 @@
 .cards p { min-height:3.9em; }
 @media (max-width:599px) { .hero h1 { max-width:12ch; } }
 @media (min-width:600px) and (max-width:1023px) { .filters { max-width:700px; } }
+.cardFrame img[data-photo] { background-color:var(--bg); }
