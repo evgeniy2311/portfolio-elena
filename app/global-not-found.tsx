@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { display, displayItalic, ui } from "./fonts";
+import { heroFontClass } from "./lab/fonts-v4";
+import { Header } from "@/components/v4/page/header";
+import { Label } from "@/components/v4/ui/label";
+import { typography } from "@/components/v4/ui/typography";
+import theme from "@/components/v4/theme/theme.module.css";
+import page from "@/components/v4/page/site.module.css";
+import styles from "@/components/v4/works/works.module.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,14 +17,16 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="ru" className={`${display.variable} ${displayItalic.variable} ${ui.variable}`}>
-      <body>
-        <a className="skip-link" href="#main">К основному содержанию</a>
-        <main id="main" tabIndex={-1} className="not-found shell">
-          <p className="eyebrow">404</p>
-          <h1>Такой работы нет</h1>
-          <p>Вернитесь к списку работ и выберите любую.</p>
-          <Link className="button" href="/works">Все работы</Link>
+    <html lang="ru" data-shell="night" className={`${display.variable} ${displayItalic.variable} ${ui.variable} ${heroFontClass.night}`} style={{backgroundColor:"#0d0d10",color:"#f0ebe1"}}>
+      <body style={{backgroundColor:"#0d0d10",color:"#f0ebe1"}}>
+        <a className="skip-link" href="#main" style={{padding:"12px 16px",borderRadius:2,background:"#f0ebe1",color:"#0d0d10",outline:"2px solid #d4ff3a",outlineOffset:3}}>К основному содержанию</a>
+        <main id="main" tabIndex={-1} data-theme="night" className={`${theme.root} ${page.page} ${heroFontClass.night}`}>
+          <Header worksPage />
+          <section className={styles.hero}><div className={styles.inner}>
+            <Label>404</Label><h1>{typography("Такой работы нет")}</h1>
+            <p>{typography("Вернитесь к списку работ и выберите любую.")}</p>
+            <Link href="/works" style={{display:"inline-flex",alignItems:"center",minHeight:44,color:"var(--ink)"}}>{typography("Все работы")}</Link>
+          </div></section>
         </main>
       </body>
     </html>

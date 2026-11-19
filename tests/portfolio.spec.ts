@@ -60,10 +60,14 @@ test("все изображения главной загружаются", asyn
     .toBe(0);
 });
 
-test("неизвестная работа отдаёт 404", async ({ page }) => {
-  const missing = await go(page, "/works/not-a-real-work");
-  expect(missing?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Такой работы нет" })).toBeVisible();
+test("неизвестная работа и адрес отдают ночную 404", async ({ page }) => {
+  for (const path of ["/works/not-a-real-work", "/missing-m2-address"]) {
+    const missing = await go(page, path);
+    expect(missing?.status(), path).toBe(404);
+    await expect(page.locator("html")).toHaveAttribute("data-shell", "night");
+    await expect(page.getByRole("heading", { name: "Такой работы нет" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Все работы", exact: true })).toHaveAttribute("href", "/works");
+  }
 });
 
 test("старые адреса перенаправляются (только сервер Next)", async ({ page }) => {
