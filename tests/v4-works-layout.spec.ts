@@ -14,3 +14,14 @@ test('геометрия всех работ зарезервирована до
   await context.close();
  }
 });
+
+test('крупные кадры с обрезкой выбирают файл не уже изображения',async ({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const width of [1350,1400,1420]){
+  const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1});const page=await context.newPage();await page.goto('/works/longsleeve-colors');
+  const image=page.locator('[data-v4-hero] img:visible').first();await image.waitFor();await expect.poll(()=>image.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  const result=await image.evaluate((img:HTMLImageElement)=>({src:img.currentSrc,width:img.getBoundingClientRect().width,sizes:img.getAttribute('sizes')}));const slot=Number(result.src.match(/-(\d+)\.(?:avif|webp)/)?.[1]);
+  expect(Math.min(slot,955),`${width}: ${result.src} против ${result.width}`).toBeGreaterThanOrEqual(result.width);
+  expect(await page.locator('[data-v4-hero] link[rel="preload"]').getAttribute('imagesizes')).toBe(result.sizes);await context.close();
+ }
+});
