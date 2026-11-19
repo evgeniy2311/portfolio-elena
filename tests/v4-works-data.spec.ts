@@ -49,3 +49,13 @@ test('в серии лонгслива скрыт кадр с нижним бе�
   expect(visibleFrames(work)).toHaveLength(9);
   expect(visibleFrames(work).some(image => image.src.endsWith('/frame-08.webp'))).toBe(false);
 });
+
+test('заголовок серии показывает полное число при скрытых кадрах', async () => {
+  const {seriesCount} = await import('../components/v4/works/model');
+  expect(seriesCount(7,9)).toBe('7 из 9 кадров');
+  expect(seriesCount(9,10)).toBe('9 из 10 кадров');
+  expect(seriesCount(1,1)).toBe('1 кадр');
+  expect(seriesCount(2,2)).toBe('2 кадра');
+  expect(seriesCount(20,21)).toBe('20 из 21 кадра');
+  expect(seriesCount(10,11)).toBe('10 из 11 кадров');
+});
