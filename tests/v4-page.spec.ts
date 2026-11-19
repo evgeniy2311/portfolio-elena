@@ -191,8 +191,8 @@ test('программная плавная прокрутка не прерыв
 
 test('главная: метаданные, Telegram и отсутствие кадров журнала',async({page,request})=>{
  const html=await(await request.get('/')).text();
- const attributes=await page.evaluate(markup=>{const doc=new DOMParser().parseFromString(markup,'text/html');return {lang:doc.documentElement.getAttribute('lang'),shell:doc.documentElement.getAttribute('data-shell'),body:!!doc.body,main:doc.querySelector('main')?.getAttribute('data-theme')}},html);
- expect(attributes).toEqual({lang:'ru',shell:'night',body:true,main:'night'});
+ const attributes=await page.evaluate(markup=>{const doc=new DOMParser().parseFromString(markup,'text/html');return {lang:doc.documentElement.getAttribute('lang'),shell:doc.documentElement.getAttribute('data-shell'),bodyTag:doc.body.tagName,bodyShell:doc.body.getAttribute('data-shell'),main:doc.querySelector('main')?.getAttribute('data-theme')}},html);
+ expect(attributes).toEqual({lang:'ru',shell:'night',bodyTag:'BODY',bodyShell:null,main:'night'});
  const urls:string[]=[],errors:string[]=[];page.on('request',r=>urls.push(r.url()));page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
  await page.goto('/');await expect(page.locator('h1')).toHaveCount(1);await expect(page.locator('main')).toHaveAttribute('data-theme','night');
  const title='Елена Бадьина: fashion-визуал для Wildberries и Ozon';
