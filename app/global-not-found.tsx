@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metadataBase } from "@/lib/metadata-base";
 import Link from "next/link";
 import { heroFontClass } from "./lab/fonts-v4";
 import { Header } from "@/components/v4/page/header";
@@ -10,6 +11,7 @@ import styles from "@/components/v4/works/works.module.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase,
   title: "Работа не найдена | Елена Бадьина",
   robots: { index: false, follow: false },
 };

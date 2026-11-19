@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metadataBase } from "@/lib/metadata-base";
 import { display, displayItalic, ui } from "./fonts";
 import { heroFontClass } from "./lab/fonts-v4";
 import "./globals.css";
@@ -7,7 +8,7 @@ import "./globals.css";
 const imageFailureScript = `document.addEventListener("error",function(e){var i=e.target;if(!(i instanceof HTMLImageElement)||i.hasAttribute("data-failed"))return;i.setAttribute("data-failed","");var w=i.getAttribute("width"),h=i.getAttribute("height");if(w&&h)i.style.aspectRatio=w+" / "+h;var p=i.parentElement;if(p&&p.tagName==="PICTURE"){p.querySelectorAll("source").forEach(function(s){s.removeAttribute("srcset")})}i.removeAttribute("srcset");i.src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271%27 height=%271%27/%3E"},true);`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://elena-badyina.example"),
+  metadataBase,
   title: { default: "Елена Бадьина: карточки одежды для WB и Ozon", template: "%s | Елена Бадьина" },
   description: "Кадры для карточек одежды на Wildberries и Ozon без фотостудии. Ручная сверка каждой детали. Два первых кадра бесплатно.",
   // Превью на GitHub Pages не должно попадать в поиск раньше настоящего сайта.
