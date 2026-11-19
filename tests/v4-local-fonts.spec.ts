@@ -22,3 +22,12 @@ test('ссылка пропуска использует шрифт интерф
  test.skip(info.project.name!=='desktop-1440');
  for(const route of ['/','/works','/works/black-coat-evening','/missing-font-test']){await page.goto(route);await page.evaluate(()=>document.fonts.ready);await page.keyboard.press('Tab');const link=page.locator('a.skip-link');await expect(link,route).toBeFocused();const family=await link.evaluate(e=>getComputedStyle(e).fontFamily);expect(family,route).toContain('golos_cyrillic');}
 });
+
+test('каждый предзагруженный шрифт используется на странице',async({page},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const route of ['/','/works','/works/black-coat-evening','/missing-font-test']){
+  await page.goto(route);await page.evaluate(()=>document.fonts.ready);
+  const unused=await page.evaluate(()=>{const faces=[...document.fonts];const rules=[...document.styleSheets].flatMap(sheet=>{try{return [...sheet.cssRules]}catch{return []}}).filter((rule):rule is CSSFontFaceRule=>rule instanceof CSSFontFaceRule);return [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')].filter(link=>{const file=new URL(link.href).pathname.split('/').pop();return !rules.some(rule=>{const src=rule.style.getPropertyValue('src');if(!file||!src.includes(file))return false;const family=rule.style.getPropertyValue('font-family').replaceAll(/["']/g,'');const weight=rule.style.getPropertyValue('font-weight');return faces.some(face=>face.family.replaceAll(/["']/g,'')===family&&face.weight===weight&&face.status==='loaded')})}).map(link=>link.href)});
+  expect(unused,route).toEqual([]);
+ }
+});
