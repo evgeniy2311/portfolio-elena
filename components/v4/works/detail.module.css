@@ -60,3 +60,5 @@
  .caseContent[data-work="black-coat-evening"] article > div:nth-child(2) > div:last-child p:not([class]),
  .caseContent[data-work="beige-windbreaker"] article > div:nth-child(2) > div:last-child p:not([class]) { min-height:3lh; }
 }
+
+@media (max-width:599px) { .caseContent article > div:nth-child(2) > div:nth-child(2) > :first-child { max-width:var(--solo-frame-max); } }
