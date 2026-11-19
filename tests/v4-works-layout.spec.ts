@@ -1,6 +1,19 @@
 import { test, expect } from '@playwright/test';
 import { works } from '../lib/works';
 
+test('заголовки воронок занимают одинаковые колонки и две строки',async({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const width of [1440,1920]){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});const page=await context.newPage();const sizes=[];
+  for(const path of ['/','/works/burgundy-coat-city']){
+   await page.goto(path);await page.evaluate(()=>document.fonts.ready);
+   const heading=path==='/'?page.locator('#funnel h2'):page.locator('section').filter({hasText:'ВОРОНКА КАРТОЧКИ'}).locator('h2');
+   sizes.push(await heading.evaluate(element=>{const range=document.createRange();range.selectNodeContents(element);return {width:element.getBoundingClientRect().width,lines:range.getClientRects().length}}));
+  }
+  expect(sizes[0].lines,`${width}: главная`).toBe(2);expect(sizes[1].lines,`${width}: работа`).toBe(2);expect(Math.abs(sizes[0].width-sizes[1].width),`${width}: колонки`).toBeLessThanOrEqual(1);await context.close();
+ }
+});
+
 test('геометрия главной и всех работ выдерживает задержку шрифтов',async ({browser},info)=>{
  test.skip(info.project.name!=='desktop-1440');test.setTimeout(240000);
  const routes=['/',...works.map(work=>`/works/${work.slug}`)];const jobs=[375,390,768,1024,1440].flatMap(width=>routes.map(route=>({width,route})));let cursor=0;const shifts:{width:number;route:string;section:number;property:string;value:number}[]=[];
