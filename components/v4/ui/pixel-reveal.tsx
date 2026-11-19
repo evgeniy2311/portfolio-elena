@@ -5,7 +5,7 @@ import type { WorkImage } from '@/lib/works';
 import { pixelStep } from './pixel-reveal-engine';
 import styles from './pixel-reveal.module.css';
 
-export function PixelReveal({ image, alt, sizes, active, delay = 0, startAt, className = '' }: { image: WorkImage; alt: string; sizes: string; active?: boolean; delay?: number; startAt?: number; className?: string }) {
+export function PixelReveal({ image, alt, sizes, active, delay = 0, startAt, className = '', priority = false, eager = false }: { image: WorkImage; alt: string; sizes: string; active?: boolean; delay?: number; startAt?: number; className?: string; priority?: boolean; eager?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = root.current;
@@ -61,5 +61,5 @@ export function PixelReveal({ image, alt, sizes, active, delay = 0, startAt, cla
     img.addEventListener('error', fail); motion.addEventListener('change', changeMotion); arm();
     return () => { cancelled = true; img.removeEventListener('error', fail); motion.removeEventListener('change', changeMotion); observer?.disconnect(); img.removeEventListener('load', draw); clear(); canvas?.remove(); };
   }, [active, delay, image, startAt]);
-  return <div ref={root} className={`${styles.frame} ${className}`}><Photo image={image} alt={alt} sizes={sizes} className={styles.image} /></div>;
+  return <div ref={root} className={`${styles.frame} ${className}`}><Photo image={image} alt={alt} sizes={sizes} className={styles.image} priority={priority} eager={eager} /></div>;
 }
