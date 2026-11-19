@@ -140,16 +140,17 @@ test.describe("на странице", () => {
     });
     await go(page, "/");
     const image = await painBox(page);
+    await page.waitForTimeout(1200);
     const before = await image.evaluate((element: HTMLImageElement) => {
-      // offsetTop/offsetHeight не зависят от анимации появления (transform) родителя.
-      return { width: element.offsetWidth, height: element.offsetHeight, top: element.offsetTop, bg: getComputedStyle(element).backgroundColor, complete: element.complete && element.naturalWidth > 0 };
+      // Сравниваем положение внутри раздела после завершения анимации появления.
+      return { width: element.offsetWidth, height: element.offsetHeight, top: element.getBoundingClientRect().top - element.closest("#about")!.getBoundingClientRect().top, bg: getComputedStyle(element).backgroundColor, complete: element.complete && element.naturalWidth > 0 };
     });
     expect(before.complete).toBe(false);
     expect(before.height).toBeGreaterThan(50);
     expect(before.bg).toBe("rgb(23, 23, 28)");
     release();
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
-    const after = await image.evaluate((element: HTMLImageElement) => ({ width: element.offsetWidth, height: element.offsetHeight, top: element.offsetTop }));
+    const after = await image.evaluate((element: HTMLImageElement) => ({ width: element.offsetWidth, height: element.offsetHeight, top: element.getBoundingClientRect().top - element.closest("#about")!.getBoundingClientRect().top }));
     expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(1);
     expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(1);
   });
