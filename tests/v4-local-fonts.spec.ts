@@ -38,6 +38,14 @@ test('встроенные шрифты не загружаются повтор
  }
 });
 
+test('кириллица имени предзагружается только для главной',async({page,request},info)=>{
+ test.skip(info.project.name!=='desktop-1440');const hash=(buffer:Buffer)=>createHash('sha256').update(buffer).digest('hex');const science=hash(fs.readFileSync(path.join(process.cwd(),'app/fonts/science-cyrillic.woff2')));
+ for(const route of ['/','/works','/works/burgundy-coat-city','/missing-font-test']){
+  await page.goto(route);const links=await page.locator('link[rel="preload"][as="font"]').evaluateAll(nodes=>nodes.map(node=>(node as HTMLLinkElement).href));const hashes=await Promise.all(links.map(async url=>hash(await (await request.get(url)).body())));
+  expect(hashes.filter(value=>value===science).length,route).toBe(route==='/'?1:0);
+ }
+});
+
 test('каждый предзагруженный шрифт используется на странице',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1440');
  for(const route of ['/','/works',...works.map(work=>`/works/${work.slug}`),'/missing-font-test','/works/not-a-real-work','/lab/film','/lab/hero-night','/lab/hero-journal','/lab/v4-night','/lab/v4-journal']){
