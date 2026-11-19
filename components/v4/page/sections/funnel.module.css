@@ -13,7 +13,6 @@
 @media (min-width:600px) { .grid { column-gap:16px; } }
 @media (min-width:1024px) {
  .stage { padding:96px var(--m) 32px; }
- .header > :first-child { grid-column:1 / 8; }
  .intro { grid-column:8 / 13; }
  .grid { width:100%; max-width:none; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; margin:32px 0 0; }
  .slot:first-child { grid-column:auto; }

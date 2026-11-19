@@ -23,6 +23,7 @@
 .funnel,.series { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px 8px; margin-top:48px; }
 .funnel > :first-child { grid-column:span 2; }
 .funnel p { font-size:14px; margin:8px 0 0; }
+@media (max-width:1023px) { .funnelHeader h2 { max-width:18em; } }
 .funnel > div > p:first-of-type { margin-top:12px; }
 .navigation { border-top:1px solid var(--line); padding:64px var(--m); }
 .neighbours { display:grid; }
@@ -46,6 +47,7 @@
 @media (max-width:599px) { .caseContent article > div:nth-child(2) > div:nth-child(2) > :first-child { max-width:var(--solo-frame-max); } }
 
 .check :global(#check) { background:var(--bg); }
+.check h2 { max-width:18em; }
 .check.alt :global(#check) { background:var(--bg-2); }
 
 @media (min-width:1024px) { .heroImageNarrow { display:flex; justify-content:flex-end; } }
