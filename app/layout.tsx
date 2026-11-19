@@ -20,7 +20,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ru" data-shell="night" suppressHydrationWarning className={`${display.variable} ${displayItalic.variable} ${ui.variable} ${heroFontClass.night}`}>
       <head>
         <style>{`html[data-shell="night"],html[data-shell="night"] body,html:has(main[data-theme="night"]),html:has(main[data-theme="night"]) body{background:#0d0d10;color:#f0ebe1}html[data-shell="legacy"],html[data-shell="legacy"] body,html:has(main:not([data-theme])),html:has(main:not([data-theme])) body{background:var(--canvas);color:var(--ink)}html:has(main[data-theme="night"]),html:has(main[data-theme="night"]) body{background:#0d0d10;color:#f0ebe1}html[data-shell="night"] .skip-link:focus-visible,html:has(main[data-theme="night"]) .skip-link:focus-visible{outline:2px solid #d4ff3a;outline-offset:3px}`}</style>
-        <script dangerouslySetInnerHTML={{ __html: `if(location.pathname.split("/").includes("works"))document.documentElement.dataset.shell="legacy"` }} />
       </head>
       <body>
         {/* Неудачная загрузка кадра: вместо значка битой картинки остаётся плитка --surface того же размера. */}

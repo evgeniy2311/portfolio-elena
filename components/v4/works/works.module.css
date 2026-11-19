@@ -1,0 +1,26 @@
+.inner { max-width:1792px; margin:auto; }
+.hero { padding:calc(var(--header-h) + 32px) var(--m) 64px; background:var(--bg); }
+.hero h1 { color:var(--ink); font:500 32px/1.08 var(--font-v4-ui),sans-serif; text-wrap:balance; margin:16px 0 0; }
+.hero p:not([class]) { color:var(--ink-2); max-width:56ch; margin:24px 0 32px; }
+.archive { padding:0 var(--m) 64px; background:var(--bg); }
+.filters { display:flex; flex-wrap:wrap; gap:8px; }
+.filters button { cursor:pointer; border:1px solid var(--line); border-radius:2px; min-height:44px; padding:0 16px; background:transparent; color:var(--ink); font:500 14px var(--font-v4-ui),sans-serif; }
+.filters button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+.filters button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.filters span { font-size:12px; }
+.count { color:var(--ink-2); font-size:14px; margin:16px 0 0; }
+.cards { list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px 8px; padding:0; margin:48px 0 0; }
+.cards li { min-width:0; }
+.cards a { display:block; text-decoration:none; color:var(--ink); }
+.cards a:hover h2 { text-decoration:underline; }
+.cardFrame { aspect-ratio:3/4; width:100%; overflow:hidden; background:var(--bg-2); }
+.cardFrame :global(picture.photo) { display:contents; }
+.cardFrame img { width:100%; height:100%; object-fit:cover; background:var(--bg); }
+.cardFrame > div { height:100%; }
+.waist img,.waist canvas { transform:scale(1.6); transform-origin:50% 0; }
+.cards h2 { font:500 17px/1.3 var(--font-v4-ui),sans-serif; margin:12px 0 4px; }
+.cards p { font-size:14px; color:var(--ink-2); margin:0; }
+@media (scripting:none) { .filters { display:none; } }
+@media(min-width:600px) { .cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:48px 16px; } }
+@media(min-width:1024px) { .hero { padding-top:calc(var(--header-h) + 64px); padding-bottom:128px; } .archive { padding-bottom:128px; } }
+@media(min-width:1280px) { .hero h1 { font-size:56px; } .cards { grid-template-columns:repeat(4,minmax(0,1fr)); gap:64px 24px; } }
