@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { storyFor, quoteOf } from '../lib/work-stories';
+import { storyFor, quoteOf, verifiedStoryFor } from '../lib/work-stories';
 import { works } from '../lib/works';
 
 function framesClaimed(text:string):number|null {
@@ -16,4 +16,9 @@ test('истории: цитата совпадает с дословным за
 test('без истории используются подтверждённые поля самой работы',()=>{
  const base=works.find(work=>!work.request)!;const story=storyFor({...base,slug:'no-such-story' as typeof base.slug});expect(story).toEqual({task:base.task,result:base.result});expect(quoteOf(story)).toBeNull();
  const withRequest=works.find(work=>work.request)!;expect(quoteOf(storyFor({...withRequest,slug:'no-such-story' as typeof withRequest.slug}))).toBe(withRequest.request);
+});
+
+test('подтверждённые истории имеют исходники и описание работы',()=>{
+ const confirmed=works.filter(work=>verifiedStoryFor(work));expect(confirmed.length).toBeGreaterThan(0);
+ for(const work of confirmed){expect(work.source.length,work.slug).toBeGreaterThan(0);expect(verifiedStoryFor(work)?.did?.trim(),work.slug).toBeTruthy()}
 });
