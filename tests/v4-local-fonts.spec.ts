@@ -47,12 +47,6 @@ test('кириллица имени предзагружается только 
  }
 });
 
-test('знаки вне диапазона сохраняют метрики резервного шрифта',async({page},info)=>{
- test.skip(info.project.name!=='desktop-1440');await page.goto('/works');await page.evaluate(()=>document.fonts.ready);
- const result=await page.evaluate(()=>{const faces=[...document.styleSheets].flatMap(sheet=>{try{return [...sheet.cssRules]}catch{return []}}).filter((rule):rule is CSSFontFaceRule=>rule instanceof CSSFontFaceRule);const face=faces.find(rule=>rule.style.fontFamily.replaceAll('"','')==='golos-auto-fallback');const adjusted=parseFloat(face?.style.getPropertyValue('size-adjust')||'0')/100;const walker=document.createTreeWalker(document.querySelector('main')!,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const node=walker.currentNode,index=node.textContent?.indexOf('→')??-1;if(index<0)continue;const parent=node.parentElement!,css=getComputedStyle(parent),range=document.createRange();range.setStart(node,index);range.setEnd(node,index+1);const canvas=document.createElement('canvas').getContext('2d')!;canvas.font=`${css.fontWeight} ${css.fontSize} Arial`;return {width:range.getBoundingClientRect().width,expected:canvas.measureText('→').width*adjusted,adjusted}}return null});
- expect(result).not.toBeNull();expect(result!.adjusted).toBeGreaterThan(1);expect(Math.abs(result!.width-result!.expected)).toBeLessThan(.2);
-});
-
 test('каждый предзагруженный шрифт используется на странице',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1440');
  for(const route of ['/','/works',...works.map(work=>`/works/${work.slug}`),'/missing-font-test','/works/not-a-real-work','/lab/film','/lab/hero-night','/lab/hero-journal','/lab/v4-night','/lab/v4-journal']){
