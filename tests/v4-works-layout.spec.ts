@@ -50,3 +50,14 @@ test('соседние разделы каждой работы чередуют
  test.skip(info.project.name!=='desktop-1440');
  for(const work of works){await page.goto(`/works/${work.slug}`);const colors=await page.evaluate(()=>[...document.querySelectorAll('main > section:not(#contact), main > div > section#check')].map(element=>{let node:Element|null=element;while(node){const color=getComputedStyle(node).backgroundColor;if(color!=='rgba(0, 0, 0, 0)'&&color!=='transparent')return color;node=node.parentElement}return ''}));expect(colors.length,work.slug).toBeGreaterThanOrEqual(3);for(let i=1;i<colors.length;i++)expect(colors[i],`${work.slug}: ${i-1}/${i}`).not.toBe(colors[i-1]);const nav=page.locator('main > nav[aria-label="Работы"]');await expect(nav).toHaveCSS('border-top-width','1px');}
 });
+
+test('воронки главной и работы выровнены по полю и правому краю на планшете',async({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const width of [600,768,1023]) for(const path of ['/','/works/burgundy-coat-city']){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});const page=await context.newPage();await page.goto(path);
+  const section=path==='/'?page.locator('#funnel'):page.locator('main > section').filter({hasText:'ВОРОНКА КАРТОЧКИ'});const heading=(await section.locator('h2').boundingBox())!;const frames=section.locator('img');await expect(frames).toHaveCount(5);
+  const boxes=await Promise.all((await frames.all()).map(frame=>frame.boundingBox()));const first=boxes[0]!;expect(Math.abs(first.x-heading.x),`${path} ${width}: поле`).toBeLessThanOrEqual(1);expect(first.width).toBeLessThanOrEqual(478);
+  for(const index of [2,4]){const box=boxes[index]!;expect(Math.abs(box.x+box.width-first.x-first.width),`${path} ${width}: ряд ${index}`).toBeLessThanOrEqual(1)}
+  await context.close();
+ }
+});
