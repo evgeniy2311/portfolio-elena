@@ -1,8 +1,12 @@
 @import "./font-exact.generated.css";
-/* Next рассчитывает запасной Arial по латинице; точные резервные лица предотвращают переносы кириллицы. */
+/* Основные подмножества встроены в CSS и не требуют отдельной загрузки. */
 .fonts {
-  --font-v4-ui: var(--v4-golos-cyrillic-ext), var(--v4-golos-cyrillic), var(--v4-golos-latin-ext), var(--v4-golos-latin), "exact-golos", var(--v4-golos-auto-fallback);
-  --font-v4-mono: var(--v4-ibm-cyrillic-ext), var(--v4-ibm-cyrillic), var(--v4-ibm-symbols2), var(--v4-ibm-vietnamese), var(--v4-ibm-latin-ext), var(--v4-ibm-latin), "exact-ibm", var(--v4-ibm-auto-fallback);
+  --v4-golos-cyrillic: "golos_cyrillic";
+  --v4-golos-latin: "golos_latin";
+  --v4-ibm-cyrillic: "ibm_cyrillic";
+  --v4-ibm-latin: "ibm_latin";
+  --font-v4-ui: var(--v4-golos-cyrillic-ext), var(--v4-golos-cyrillic), var(--v4-golos-latin-ext), var(--v4-golos-latin);
+  --font-v4-mono: var(--v4-ibm-cyrillic-ext), var(--v4-ibm-cyrillic), var(--v4-ibm-symbols2), var(--v4-ibm-vietnamese), var(--v4-ibm-latin-ext), var(--v4-ibm-latin);
   --font-v4-name-journal: var(--v4-noto-cyrillic-ext), var(--v4-noto-cyrillic), var(--v4-noto-greek-ext), var(--v4-noto-greek), var(--v4-noto-vietnamese), var(--v4-noto-latin-ext), var(--v4-noto-latin);
   --font-v4-name-night: var(--v4-science-cyrillic-ext), var(--v4-science-cyrillic), var(--v4-science-vietnamese), var(--v4-science-latin-ext), var(--v4-science-latin);
 }

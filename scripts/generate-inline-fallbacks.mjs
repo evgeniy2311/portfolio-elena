@@ -11,23 +11,16 @@ import { fileURLToPath } from 'node:url';
 const rootArg = process.argv.indexOf('--root');
 if (rootArg >= 0 && !process.argv[rootArg + 1]) throw new Error('После --root нужен путь');
 const root = rootArg < 0 ? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') : path.resolve(process.argv[rootArg + 1]);
+// Предзагрузка и next/font должны указывать на байт-в-байт один файл.
+if (!fs.readFileSync(path.join(root, 'app/fonts/science-cyrillic.woff2')).equals(fs.readFileSync(path.join(root, 'app/fonts/science_cyrillic.woff2')))) throw new Error('Файл предзагрузки Science Gothic устарел');
 const fontFromBuffer = createRequire(import.meta.url)('next/dist/compiled/@next/font/dist/fontkit').default;
-const specs = [
-  { family: 'exact-golos', module: 'fonts-v4.ts', identifier: 'golos_cyrillic' },
-  { family: 'exact-golos', module: 'fonts-v4.ts', identifier: 'golos_latin' },
-  { family: 'exact-ibm', module: 'fonts-v4-mono.ts', identifier: 'ibm_cyrillic' },
-  { family: 'exact-ibm', module: 'fonts-v4-mono.ts', identifier: 'ibm_latin' },
-];
+const specs = JSON.parse(fs.readFileSync(path.join(root, 'app/lab/font-exact-sources.json'), 'utf8'));
 const percent = value => `${(value * 100).toFixed(2)}%`;
 let result = '/* Создано scripts/generate-inline-fallbacks.mjs из локальных файлов шрифтов. */\n';
-for (const { family, module, identifier } of specs) {
-  const source = fs.readFileSync(path.join(root, 'app/lab', module), 'utf8');
-  const declaration = source.split('\n').find(line => line.startsWith(`const ${identifier} =`));
-  const range = declaration?.match(/prop: "unicode-range", value: "([^"]+)"/)?.[1];
-  const files = [...(declaration ?? '').matchAll(/\{ path: "([^"]+)", weight: "([^"]+)"/g)];
-  if (!range || !files.length) throw new Error(`Не найдены файлы или unicode-range: ${identifier}`);
+for (const { family, range, files } of specs) {
+  if (!family || !range || !files?.length) throw new Error('Не найдены семейство, файлы или unicode-range');
   const byPath = new Map();
-  for (const [, relative, weight] of files) {
+  for (const { path: relative, weight } of files) {
     const file = path.resolve(root, 'app/lab', relative);
     if (!file.startsWith(`${path.join(root, 'app/fonts')}${path.sep}`)) throw new Error(`Путь вне папки шрифтов: ${relative}`);
     const weights = byPath.get(file) ?? [];

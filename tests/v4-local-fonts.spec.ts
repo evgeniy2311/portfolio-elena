@@ -31,18 +31,19 @@ test('встроенные шрифты не загружаются повтор
  for(const route of ['/','/works','/works/burgundy-coat-city','/missing-font-test']){
   const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();const responses:Promise<Buffer>[]=[];
   page.on('response',response=>{if(/\.woff2(?:\?|$)/.test(response.url()))responses.push(response.body())});
-  await page.addInitScript(()=>{new PerformanceObserver(list=>{for(const entry of list.getEntries())if(entry.name==='first-contentful-paint')(window as typeof window & {uiAtFirstPaint:boolean}).uiAtFirstPaint=document.fonts.check('500 16px "golos_cyrillic"','Привет')&&document.fonts.check('500 16px "golos_latin"','Hello')}).observe({type:'paint',buffered:true})});
-  await page.goto(route,{waitUntil:'load'});await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
+  await page.addInitScript(()=>{new PerformanceObserver(list=>{for(const entry of list.getEntries())if(entry.name==='first-contentful-paint')(window as typeof window & {uiAtFirstPaint:boolean}).uiAtFirstPaint=[['500','golos_cyrillic','Привет'],['500','golos_latin','Hello'],['400','ibm_cyrillic','Привет'],['400','ibm_latin','Hello']].every(([weight,family,text])=>document.fonts.check(`${weight} 16px "${family}"`,text))}).observe({type:'paint',buffered:true})});
+  await page.goto(route,{waitUntil:'load'});await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
   expect((await Promise.all(responses)).map(hash).filter(value=>embedded.has(value)),route).toEqual([]);
   expect(await page.evaluate(()=>(window as typeof window & {uiAtFirstPaint:boolean}).uiAtFirstPaint),route).toBe(true);await context.close();
  }
 });
 
-test('кириллица имени предзагружается только для главной',async({page,request},info)=>{
+test('кириллица имени предзагружается только для главной',async({browser,request},info)=>{
  test.skip(info.project.name!=='desktop-1440');const hash=(buffer:Buffer)=>createHash('sha256').update(buffer).digest('hex');const science=hash(fs.readFileSync(path.join(process.cwd(),'app/fonts/science-cyrillic.woff2')));
  for(const route of ['/','/works','/works/burgundy-coat-city','/missing-font-test']){
-  await page.goto(route);const links=await page.locator('link[rel="preload"][as="font"]').evaluateAll(nodes=>nodes.map(node=>(node as HTMLLinkElement).href));const hashes=await Promise.all(links.map(async url=>hash(await (await request.get(url)).body())));
+  const context=await browser.newContext();const page=await context.newPage();await page.goto(route);const links=await page.locator('link[rel="preload"][as="font"]').evaluateAll(nodes=>nodes.map(node=>(node as HTMLLinkElement).href));const hashes=await Promise.all(links.map(async url=>hash(await (await request.get(url)).body())));
   expect(hashes.filter(value=>value===science).length,route).toBe(route==='/'?1:0);
+  await context.close();
  }
 });
 
