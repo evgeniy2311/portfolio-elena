@@ -25,3 +25,14 @@ test('крупные кадры с обрезкой выбирают файл н
   expect(await page.locator('[data-v4-hero] link[rel="preload"]').getAttribute('imagesizes')).toBe(result.sizes);await context.close();
  }
 });
+
+test('одиночный кадр ограничен половиной файла, сетка сохраняет равные колонки',async({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const width of [375,768,1440,1920]){
+  const context=await browser.newContext({viewport:{width,height:1000}});const page=await context.newPage();await page.goto('/works/brown-coat-three-looks');
+  const cover=page.locator('[data-v4-hero] img:visible').first();const result=await cover.evaluate((img:HTMLImageElement)=>({width:img.getBoundingClientRect().width,file:Number(img.getAttribute('width'))}));
+  expect(result.width,`${width}`).toBeLessThanOrEqual(Math.min(478,result.file/2)+.5);
+  if(width===1920){const widths=await page.locator('#series img').evaluateAll(images=>images.slice(0,4).map(image=>image.getBoundingClientRect().width));expect(Math.max(...widths)-Math.min(...widths)).toBeLessThanOrEqual(1);expect(widths[0]).toBeGreaterThan(383)}
+  await context.close();
+ }
+});
