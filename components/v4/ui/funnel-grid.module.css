@@ -1,0 +1,4 @@
+/* Единая ширина для кадра и двух нижних рядов на планшете. */
+@media (min-width:600px) and (max-width:1023px) {
+ .aligned.aligned { max-width:min(478px,var(--funnel-max,478px)); margin-left:0; margin-right:0; }
+}

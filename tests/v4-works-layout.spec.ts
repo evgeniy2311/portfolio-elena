@@ -61,3 +61,12 @@ test('воронки главной и работы выровнены по по
   await context.close();
  }
 });
+
+test('планшетная воронка главной сохраняет геометрию до и после гидрации',async({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');test.setTimeout(90000);
+ for(const width of [600,768,1023]){
+  const context=await browser.newContext({viewport:{width,height:900}});let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve});await context.route(/\/_next\/static\/.*\.(?:js|woff2?)(?:\?.*)?$/,async route=>{await gate;await route.continue().catch(()=>{})});
+  const page=await context.newPage();await page.goto('/',{waitUntil:'commit'});await page.locator('#funnel').waitFor();await page.waitForFunction(()=>getComputedStyle(document.querySelector('#funnel')!).backgroundColor!=='rgba(0, 0, 0, 0)');
+  const measure=()=>page.evaluate(()=>{const funnel=document.querySelector('#funnel')!.getBoundingClientRect(),works=document.querySelector('#works')!.getBoundingClientRect();return [funnel.top+scrollY,funnel.height,works.top+scrollY]});const before=await measure();release();await page.waitForFunction(()=>{const funnel=document.querySelector('#funnel');return funnel&&Object.keys(funnel).some(key=>key.startsWith('__reactFiber$'))});await page.evaluate(()=>document.fonts.ready);const after=await measure();for(let i=0;i<before.length;i++)expect(Math.abs(before[i]-after[i]),`${width}: ${i}`).toBeLessThanOrEqual(1);await context.close();
+ }
+});
