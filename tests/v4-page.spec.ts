@@ -189,6 +189,7 @@ test('программная плавная прокрутка не прерыв
 });
 
 test('главная: метаданные, Telegram и отсутствие кадров журнала',async({page,request})=>{
+ const html=await(await request.get('/')).text();expect(html).toContain('data-shell="night"');expect(html).toContain('#0d0d10');
  const urls:string[]=[],errors:string[]=[];page.on('request',r=>urls.push(r.url()));page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
  await page.goto('/');await expect(page.locator('h1')).toHaveCount(1);await expect(page.locator('main')).toHaveAttribute('data-theme','night');
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',/elena-badyina\.example\/?$/);
