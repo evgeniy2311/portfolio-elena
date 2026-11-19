@@ -67,3 +67,5 @@
 .check.alt :global(#check) { background:var(--bg-2); }
 
 @media (min-width:1024px) { .heroImageNarrow .frame { margin-left:auto; } }
+/* На планшете подписи ряда сохраняют высоту при поздней загрузке шрифта. */
+@media (min-width:768px) and (max-width:1023px) { .funnel > div > p:not([class]) { font-family:var(--font-v4-ui-narrow),sans-serif; min-height:3.9em; } }

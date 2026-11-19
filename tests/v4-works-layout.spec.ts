@@ -80,3 +80,8 @@ test('главный кадр узкого файла выровнен по пр
 test('крупный файл не смещается при ограничении высоты экрана',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1440');await page.setViewportSize({width:1440,height:600});await page.goto('/works/burgundy-coat-interior');const img=(await page.locator('[data-v4-hero] img:visible').first().boundingBox())!;const cell=(await page.locator('[data-v4-hero] > div > div:last-child').boundingBox())!;expect(Math.abs(img.x-cell.x)).toBeLessThanOrEqual(1);
 });
+
+test('подписи планшетной воронки работы не сдвигаются при позднем шрифте',async({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ for(const width of [768,1023]){const context=await browser.newContext({viewport:{width,height:900}});let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve});await context.route(/\/_next\/static\/.*\.woff2(?:\?.*)?$/,async route=>{await gate;await route.continue().catch(()=>{})});const page=await context.newPage();await page.goto('/works/burgundy-coat-city',{waitUntil:'domcontentloaded'});const section=page.locator('main > section').filter({hasText:'ВОРОНКА КАРТОЧКИ'});const before=(await section.boundingBox())!.height;release();await page.evaluate(()=>document.fonts.ready);const after=(await section.boundingBox())!.height;expect(Math.abs(before-after),`${width}`).toBeLessThanOrEqual(1);await context.close();}
+});
