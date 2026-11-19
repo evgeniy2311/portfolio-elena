@@ -19,7 +19,7 @@ export default function GlobalNotFound() {
   return (
     <html lang="ru" data-shell="night" className={`${display.variable} ${displayItalic.variable} ${ui.variable} ${heroFontClass.night}`} style={{backgroundColor:"#0d0d10",color:"#f0ebe1"}}>
       <body style={{backgroundColor:"#0d0d10",color:"#f0ebe1"}}>
-        <a className="skip-link" href="#main" style={{padding:"12px 16px",borderRadius:2,background:"#f0ebe1",color:"#0d0d10",outline:"2px solid #d4ff3a",outlineOffset:3}}>К основному содержанию</a>
+        <a className="skip-link" href="#main" style={{padding:"12px 16px",borderRadius:2,background:"#f0ebe1",color:"#0d0d10",outline:"2px solid #d4ff3a",outlineOffset:3,font:"500 14px var(--font-v4-ui),sans-serif"}}>К основному содержанию</a>
         <main id="main" tabIndex={-1} data-theme="night" className={`${theme.root} ${page.page} ${heroFontClass.night}`}>
           <Header worksPage />
           <section className={styles.hero}><div className={styles.inner}>
