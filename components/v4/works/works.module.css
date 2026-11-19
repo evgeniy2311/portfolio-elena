@@ -24,3 +24,6 @@
 @media(min-width:600px) { .cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:48px 16px; } }
 @media(min-width:1024px) { .hero { padding-top:calc(var(--header-h) + 64px); padding-bottom:128px; } .archive { padding-bottom:128px; } }
 @media(min-width:1280px) { .hero h1 { font-size:56px; } .cards { grid-template-columns:repeat(4,minmax(0,1fr)); gap:64px 24px; } }
+/* Строки каталога занимают своё место до загрузки основного шрифта. */
+.cards p { min-height:2.6em; }
+@media (max-width:599px) { .hero h1 { max-width:12ch; } }
