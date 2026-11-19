@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { works } from '../lib/works';
 
 test('шрифты маршрутов не зависят от загрузчика Google',()=>{
@@ -21,6 +22,20 @@ test('HTML и CSS страниц не ссылаются на серверы ш�
 test('ссылка пропуска использует шрифт интерфейса',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1440');
  for(const route of ['/','/works','/works/black-coat-evening','/missing-font-test','/lab/film','/lab/hero-journal','/lab/v4-journal']){await page.goto(route);await page.evaluate(()=>document.fonts.ready);await page.keyboard.press('Tab');const link=page.locator('a.skip-link');await expect(link,route).toBeFocused();const family=await link.evaluate(e=>getComputedStyle(e).fontFamily);expect(family,route).toContain('golos_cyrillic');}
+});
+
+test('встроенные шрифты не загружаются повторно отдельными файлами',async({browser},info)=>{
+ test.skip(info.project.name!=='desktop-1440');
+ const hash=(buffer:Buffer)=>createHash('sha256').update(buffer).digest('hex');
+ const embedded=new Set(['golos-cyrillic.woff2','golos-latin.woff2','ibm-cyrillic-400.woff2','ibm-latin-400.woff2'].map(file=>hash(fs.readFileSync(path.join(process.cwd(),'app/fonts',file)))));
+ for(const route of ['/','/works','/works/burgundy-coat-city','/missing-font-test']){
+  const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();const responses:Promise<Buffer>[]=[];
+  page.on('response',response=>{if(/\.woff2(?:\?|$)/.test(response.url()))responses.push(response.body())});
+  await page.addInitScript(()=>{new PerformanceObserver(list=>{for(const entry of list.getEntries())if(entry.name==='first-contentful-paint')(window as typeof window & {uiAtFirstPaint:boolean}).uiAtFirstPaint=document.fonts.check('500 16px "golos_cyrillic"','Привет')&&document.fonts.check('500 16px "golos_latin"','Hello')}).observe({type:'paint',buffered:true})});
+  await page.goto(route,{waitUntil:'load'});await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
+  expect((await Promise.all(responses)).map(hash).filter(value=>embedded.has(value)),route).toEqual([]);
+  expect(await page.evaluate(()=>(window as typeof window & {uiAtFirstPaint:boolean}).uiAtFirstPaint),route).toBe(true);await context.close();
+ }
 });
 
 test('каждый предзагруженный шрифт используется на странице',async({page},info)=>{
