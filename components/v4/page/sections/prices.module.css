@@ -88,5 +88,3 @@
  .contactFrame { display:block; grid-column:8 / 13; width:100%; max-width:478px; justify-self:start; }
 }
 
-@media (max-width:599px) { .offer p { font-family:var(--font-v4-ui-narrow),sans-serif; } }
-@media (min-width:600px) and (max-width:1023px) { .aboutHeading h2 { font-family:var(--font-v4-ui-narrow),sans-serif; } }

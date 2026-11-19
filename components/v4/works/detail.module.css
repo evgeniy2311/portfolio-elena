@@ -35,31 +35,13 @@
 @media(min-width:1280px) { .hero h1 { font-size:56px; } .series,.funnel { column-gap:24px; } }
 .sources source,.more source { display:none; }
 
-/* Заголовок сохраняет число строк при поздней загрузке шрифта. */
-.funnelHeading h2 { max-width:18em; }
 
-/* На узкой настольной сетке запас под переносы задачи при загрузке шрифта. */
-@media (min-width:1024px) and (max-width:1279px) { .caseContent article > div:first-child > div:last-child p:not([class]) { min-height:8lh; } }
 
-/* Резервируем переносы, которые меняются между запасным и основным шрифтом. */
-@media (max-width:599px) {
- .hero[data-work="burgundy-coat-city"] .summary { min-height:5.2em; }
- .caseContent[data-work="burgundy-coat-city"] article > div:nth-child(2) > div:last-child > div > p:not([class]) { min-height:9.1em; }
- .funnel > div > p:not([class]) { min-height:3.9em; }
-}
 
-.check h2 { max-width:18em; }
+
 .sources img[data-photo],.more img[data-photo],.thumb img[data-photo] { background-color:var(--bg); }
-/* Резерв строк для запасного и загруженного шрифта только на страницах работ. */
-@media (max-width:599px) {
- .hero[data-work="grey-longsleeve"] h1 { min-height:2.16em; }
- .caseContent[data-work="black-coat-evening"] article > div:nth-child(2) > div:last-child p:not([class]) { min-height:5lh; }
- .check :global(#check) > div > div:last-child > div:last-child > div:first-child h3 { min-height:2lh; }
-}
-@media (min-width:1280px) {
- .caseContent[data-work="black-coat-evening"] article > div:nth-child(2) > div:last-child p:not([class]),
- .caseContent[data-work="beige-windbreaker"] article > div:nth-child(2) > div:last-child p:not([class]) { min-height:3lh; }
-}
+
+
 
 @media (max-width:599px) { .caseContent article > div:nth-child(2) > div:nth-child(2) > :first-child { max-width:var(--solo-frame-max); } }
 
@@ -67,5 +49,3 @@
 .check.alt :global(#check) { background:var(--bg-2); }
 
 @media (min-width:1024px) { .heroImageNarrow { display:flex; justify-content:flex-end; } }
-/* На планшете подписи ряда сохраняют высоту при поздней загрузке шрифта. */
-@media (min-width:768px) and (max-width:1023px) { .funnel > div > p:not([class]) { font-family:var(--font-v4-ui-narrow),sans-serif; min-height:3.9em; } }

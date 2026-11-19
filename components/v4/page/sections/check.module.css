@@ -20,4 +20,3 @@
 
 @media (max-width:599px) { .crop { width:72px; height:72px; } .row { gap:8px; } }
 
-@media (min-width:1280px) { .section h2,.row p { font-family:var(--font-v4-ui-narrow),sans-serif; } }

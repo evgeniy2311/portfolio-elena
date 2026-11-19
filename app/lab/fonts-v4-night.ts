@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 
+// Резерв Arial не воспроизводит ось wdth: при задержке шрифта смещение достигало 15,59 px. Имя подбирает HeroFit.
 // Подмножества шрифта хранят исходные диапазоны символов.
 const science_cyrillic_ext = localFont({ src: [{ path: "../fonts/science-cyrillic-ext.woff2", weight: "100 900", style: "normal" }], variable: "--v4-science-cyrillic-ext", display: "swap", preload: false, adjustFontFallback: false, declarations: [{ prop: "unicode-range", value: "U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F" }, { prop: 'font-stretch', value: '50% 200%' }] });
 const science_cyrillic = localFont({ src: [{ path: "../fonts/science-cyrillic.woff2", weight: "100 900", style: "normal" }], variable: "--v4-science-cyrillic", display: "swap", preload: false, adjustFontFallback: false, declarations: [{ prop: "unicode-range", value: "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116" }, { prop: 'font-stretch', value: '50% 200%' }] });

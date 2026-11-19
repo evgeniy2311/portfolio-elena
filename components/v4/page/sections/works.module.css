@@ -22,4 +22,3 @@
 @media (min-width:600px) { .results { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } .results > :first-child { grid-column:auto; } }
 @media (min-width:1024px) { .section { padding-block:128px; } .before { grid-column:1 / 4; } .after { grid-column:4 / 13; min-width:0; } .source { float:none; width:100%; margin:12px 0 24px; } .task { padding:0; } .results { grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; } .results > :first-child { grid-column:auto; } .description { display:flex; justify-content:space-between; gap:24px; } .description a { white-space:nowrap; align-self:flex-start; } }
 
-@media (min-width:600px) { .cases .case:nth-child(2) .description p:last-child,.cases .case:nth-child(3) .description p:last-child { font-family:var(--font-v4-ui-narrow),sans-serif; max-width:653.48px; } }

@@ -85,6 +85,13 @@ if (process.env.NEXT_PUBLIC_QA_FIXTURE) {
   fail(`NEXT_PUBLIC_QA_FIXTURE=${process.env.NEXT_PUBLIC_QA_FIXTURE} задан: тестовые данные запрещены в production и export-сборке. Уберите переменную.`, 2);
 }
 
+if (!fs.existsSync(nextBin)) fail(`не найден установленный Next: ${path.relative(root, nextBin)}. Выполните npm ci.`);
+
+// Резервные лица строятся из файлов шрифтов до компиляции CSS.
+const fallbackScript = fileURLToPath(new URL("./generate-inline-fallbacks.mjs", import.meta.url));
+const fallback = spawnSync(process.execPath, [fallbackScript], { cwd: root, stdio: "inherit" });
+if (fallback.status !== 0) fail("резервные шрифты не построены, сборка остановлена", fallback.status ?? 1);
+
 // Адаптивные версии кадров (public/works/_r) строятся до Next: сборка и export ссылаются на них.
 const imagesScript = fileURLToPath(new URL("./build-images.mjs", import.meta.url));
 if (fs.existsSync(path.join(root, "lib", "works-media.json"))) {
@@ -92,7 +99,6 @@ if (fs.existsSync(path.join(root, "lib", "works-media.json"))) {
   if (images.status !== 0) fail("адаптивные изображения не построены, сборка остановлена", images.status ?? 1);
 }
 
-if (!fs.existsSync(nextBin)) fail(`не найден установленный Next: ${path.relative(root, nextBin)}. Выполните npm ci.`);
 acquireLock();
 
 if (fs.existsSync(backupFile)) {

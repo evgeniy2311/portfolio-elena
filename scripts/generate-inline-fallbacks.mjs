@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+/*
+ * Точные резервные лица из тех же WOFF2. Метрики и байты пересчитываются при каждой сборке;
+ * --check не пишет файлы и сообщает, если сохранённый CSS устарел.
+ */
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const rootArg = process.argv.indexOf('--root');
+if (rootArg >= 0 && !process.argv[rootArg + 1]) throw new Error('После --root нужен путь');
+const root = rootArg < 0 ? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') : path.resolve(process.argv[rootArg + 1]);
+const fontFromBuffer = createRequire(import.meta.url)('next/dist/compiled/@next/font/dist/fontkit').default;
+const specs = [
+  { family: 'exact-golos', module: 'fonts-v4.ts', identifier: 'golos_cyrillic' },
+  { family: 'exact-golos', module: 'fonts-v4.ts', identifier: 'golos_latin' },
+  { family: 'exact-ibm', module: 'fonts-v4-mono.ts', identifier: 'ibm_cyrillic' },
+  { family: 'exact-ibm', module: 'fonts-v4-mono.ts', identifier: 'ibm_latin' },
+];
+const percent = value => `${(value * 100).toFixed(2)}%`;
+let result = '/* Создано scripts/generate-inline-fallbacks.mjs из локальных файлов шрифтов. */\n';
+for (const { family, module, identifier } of specs) {
+  const source = fs.readFileSync(path.join(root, 'app/lab', module), 'utf8');
+  const declaration = source.split('\n').find(line => line.startsWith(`const ${identifier} =`));
+  const range = declaration?.match(/prop: "unicode-range", value: "([^"]+)"/)?.[1];
+  const files = [...(declaration ?? '').matchAll(/\{ path: "([^"]+)", weight: "([^"]+)"/g)];
+  if (!range || !files.length) throw new Error(`Не найдены файлы или unicode-range: ${identifier}`);
+  const byPath = new Map();
+  for (const [, relative, weight] of files) {
+    const file = path.resolve(root, 'app/lab', relative);
+    if (!file.startsWith(`${path.join(root, 'app/fonts')}${path.sep}`)) throw new Error(`Путь вне папки шрифтов: ${relative}`);
+    const weights = byPath.get(file) ?? [];
+    weights.push(weight);
+    byPath.set(file, weights);
+  }
+  for (const [file, weights] of byPath) {
+    const data = fs.readFileSync(file);
+    const font = fontFromBuffer(data);
+    const em = font.unitsPerEm;
+    if (!(em > 0) || ![font.ascent, font.descent, font.lineGap].every(Number.isFinite)) throw new Error(`Нет метрик шрифта: ${file}`);
+    if (weights.length > 1 && !font.variationAxes?.wght) throw new Error(`Несколько весов требуют переменного файла: ${file}`);
+    // Резервное лицо содержит те же байты, поэтому его масштаб равен отношению em к em.
+    const weight = [...weights].sort((a, b) => Number(a) - Number(b)).join(' ');
+    result += `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,${data.toString('base64')}) format("woff2");font-weight:${weight};font-style:normal;font-display:swap;unicode-range:${range};size-adjust:${percent(em / em)};ascent-override:${percent(font.ascent / em)};descent-override:${percent(-font.descent / em)};line-gap-override:${percent(font.lineGap / em)}}\n`;
+  }
+}
+const output = path.join(root, 'app/lab/font-exact.generated.css');
+if (process.argv.includes('--check')) {
+  if (!fs.existsSync(output) || fs.readFileSync(output, 'utf8') !== result) {
+    console.error('Резервные шрифты устарели');
+    process.exitCode = 1;
+  } else console.log('Резервные шрифты соответствуют файлам');
+} else if (!fs.existsSync(output) || fs.readFileSync(output, 'utf8') !== result) {
+  const temp = `${output}.${process.pid}.tmp`;
+  try { fs.writeFileSync(temp, result, { flag: 'wx' }); fs.renameSync(temp, output); }
+  finally { if (fs.existsSync(temp)) fs.unlinkSync(temp); }
+  console.log('Резервные шрифты обновлены');
+} else console.log('Резервные шрифты актуальны');
