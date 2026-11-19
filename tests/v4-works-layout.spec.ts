@@ -41,7 +41,7 @@ test('воронка на странице выровнена по полю и �
  test.skip(info.project.name!=='desktop-1440');
  for(const width of [375,390,600,768,1023,1024,1440]){
   const context=await browser.newContext({viewport:{width,height:1024}});const page=await context.newPage();await page.goto('/works/burgundy-coat-city');const section=page.locator('main > section').filter({hasText:'ВОРОНКА КАРТОЧКИ'});const heading=await section.locator('h2').boundingBox();const frames=section.locator('img');expect(await frames.count()).toBe(5);const first=await frames.nth(0).boundingBox();const third=await frames.nth(2).boundingBox();expect(Math.abs(first!.x-heading!.x),`${width}: левый край`).toBeLessThanOrEqual(1);
-  if(width<1024){expect(Math.abs(first!.x+first!.width-third!.x-third!.width),`${width}: правый край`).toBeLessThanOrEqual(1);expect(first!.width).toBeLessThanOrEqual(478)}
+  if(width<768){expect(Math.abs(first!.x+first!.width-third!.x-third!.width),`${width}: правый край`).toBeLessThanOrEqual(1);expect(first!.width).toBeLessThanOrEqual(478)}
   await context.close();
  }
 });
@@ -57,7 +57,7 @@ test('воронки главной и работы выровнены по по
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});const page=await context.newPage();await page.goto(path);
   const section=path==='/'?page.locator('#funnel'):page.locator('main > section').filter({hasText:'ВОРОНКА КАРТОЧКИ'});const heading=(await section.locator('h2').boundingBox())!;const frames=section.locator('img');await expect(frames).toHaveCount(5);
   const boxes=await Promise.all((await frames.all()).map(frame=>frame.boundingBox()));const first=boxes[0]!;expect(Math.abs(first.x-heading.x),`${path} ${width}: поле`).toBeLessThanOrEqual(1);for(let i=0;i<boxes.length;i++){const fileWidth=Number(await frames.nth(i).getAttribute('width'));expect(boxes[i]!.width,`${path} ${width}: кадр ${i+1}`).toBeLessThanOrEqual(Math.min(478,fileWidth))}
-  for(const index of [2,4]){const box=boxes[index]!;expect(Math.abs(box.x+box.width-first.x-first.width),`${path} ${width}: ряд ${index}`).toBeLessThanOrEqual(1)}
+  if(width<768){for(const index of [2,4]){const box=boxes[index]!;expect(Math.abs(box.x+box.width-first.x-first.width),`${path} ${width}: ряд ${index}`).toBeLessThanOrEqual(1)}}else{for(const box of boxes)expect(Math.abs(box!.y-first.y),`${path} ${width}: верх ряда`).toBeLessThanOrEqual(1);const last=boxes[4]!;expect(Math.abs(last.x+last.width-(width-16)),`${path} ${width}: правое поле`).toBeLessThanOrEqual(1)}
   await context.close();
  }
 });
@@ -69,4 +69,9 @@ test('планшетная воронка главной сохраняет ге
   const page=await context.newPage();await page.goto('/',{waitUntil:'commit'});await page.locator('#funnel').waitFor();await page.waitForFunction(()=>getComputedStyle(document.querySelector('#funnel')!).backgroundColor!=='rgba(0, 0, 0, 0)');
   const measure=()=>page.evaluate(()=>{const funnel=document.querySelector('#funnel')!.getBoundingClientRect(),works=document.querySelector('#works')!.getBoundingClientRect();return [funnel.top+scrollY,funnel.height,works.top+scrollY]});const before=await measure();release();await page.waitForFunction(()=>{const funnel=document.querySelector('#funnel');return funnel&&Object.keys(funnel).some(key=>key.startsWith('__reactFiber$'))});await page.evaluate(()=>document.fonts.ready);const after=await measure();for(let i=0;i<before.length;i++)expect(Math.abs(before[i]-after[i]),`${width}: ${i}`).toBeLessThanOrEqual(1);await context.close();
  }
+});
+
+
+test('главный кадр узкого файла выровнен по правому краю',async({page},info)=>{
+ test.skip(info.project.name!=='desktop-1440');await page.setViewportSize({width:1440,height:900});await page.goto('/works/brown-coat-three-looks');const img=(await page.locator('[data-v4-hero] img:visible').first().boundingBox())!;const button=(await page.locator('header').getByRole('link',{name:'Написать'}).boundingBox())!;expect(Math.abs(img.x+img.width-button.x-button.width)).toBeLessThanOrEqual(1);
 });
