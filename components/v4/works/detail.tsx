@@ -1,0 +1,32 @@
+import Link from 'next/link';
+import { Photo } from '@/components/ui/photo';
+import { PixelReveal } from '@/components/v4/ui/pixel-reveal';
+import { Label } from '@/components/v4/ui/label';
+import { Button } from '@/components/v4/ui/button';
+import { SectionHeader } from '@/components/v4/ui/section-header';
+import { Check } from '@/components/v4/page/sections/check';
+import { CaseRow } from './case-row';
+import { typography as t } from '@/components/v4/ui/typography';
+import { categoryLabels, coverFor, visibleFrames, altFor, type Work } from '@/lib/works';
+import { storyFor } from '@/lib/work-stories';
+import grid from '@/components/v4/theme/grid.module.css';
+import styles from './detail.module.css';
+
+function Frame({work, number, delay = 0}: {work:Work;number:number;delay?:number}) {
+  const image=work.frames[number-1]; if(!image || !visibleFrames(work).includes(image)) return null;
+  const sizes=work.crop ? '(max-width:599px) calc(80vw - 32px), (max-width:1023px) calc(54vw - 32px), 40vw' : '(max-width:599px) calc(50vw - 20px), (max-width:1023px) calc(34vw - 20px), 25vw';
+  return <div className={`${styles.frame} ${work.crop ? styles.waist : ''}`} style={{maxWidth:Math.min(478,image.width/(work.crop ? 1.6 : 1))}}><PixelReveal image={image} alt={t(altFor(work,'frame',number-1))} sizes={sizes} delay={delay}/></div>;
+}
+export function Detail({work,previous,next}: {work:Work;previous:Work;next:Work}) {
+  const cover=coverFor(work), story=storyFor(work), frames=visibleFrames(work);
+  const caseImages=(work.caseFrames ?? []).map(n=>work.frames[n-1]).filter(Boolean);
+  const hasCase=!story.draft && !!work.caseFrames && !!work.source[0] && caseImages.length===3;
+  return <>
+    <section className={styles.hero} data-v4-hero><div className={`${styles.inner} ${grid.grid} ${styles.heroGrid}`}><div className={styles.heroText}><Link className={styles.back} href="/works">{t('← Все работы')}</Link><Label>{categoryLabels[work.category]}</Label><h1>{t(work.title)}</h1><p className={styles.summary}>{t(work.request ? `«${work.request}»` : work.brief ?? '')}</p><div className={styles.mobileImage}>{cover && <Frame work={work} number={work.frames.indexOf(cover)+1}/>}</div><p className={styles.scenes}>{t(work.scenes.join(' · '))}</p><Button intent="trial">Получить 2 кадра бесплатно</Button></div><div className={styles.heroImage}>{cover && <Frame work={work} number={work.frames.indexOf(cover)+1}/>}</div></div></section>
+    <section className={`${styles.section} ${styles.alt}`}><div className={styles.inner}>{hasCase ? <><CaseRow work={work} story={story} source={work.source[0]} frames={caseImages} crop={work.crop} seriesHref="#series"/>{work.source.length>1 && <div className={styles.more}><Label>ЕЩЁ ИСХОДНИКИ</Label><div>{work.source.slice(1).map((image,i)=><Photo key={image.src} image={image} alt={t(altFor(work,'source',i+1))} sizes="96px"/>)}</div></div>}</> : <div className={`${styles.taskGrid} ${grid.grid}`}><div className={styles.taskText}>{[['ЗАДАЧА',work.request ? `«${work.request}»` : work.brief ?? ''],['ЧТО ПРИСЛАЛИ',work.task],['ПОЛУЧИЛОСЬ',work.result]].map(([label,text])=><div key={label}><Label>{label}</Label><p>{t(text)}</p></div>)}</div>{work.source.length>0 && <div className={styles.sources}><Label>ПРИСЛАЛИ</Label><div>{work.source.map((image,i)=><Photo key={image.src} image={image} alt={t(altFor(work,'source',i))} sizes="(max-width:1023px) 50vw, 20vw" />)}</div></div>}</div>}</div></section>
+    {work.funnel && <section className={styles.section}><div className={styles.inner}><SectionHeader label="ВОРОНКА КАРТОЧКИ" title="Одна вещь и пять кадров, у каждого своя задача"/><div className={styles.funnel}>{work.funnel.filter(f=>frames.includes(work.frames[f.frame-1])).map((f,i)=><div key={f.frame}><Frame work={work} number={f.frame} delay={i*120}/><Label>{`КАДР ${i+1}`}</Label><p>{t(f.caption)}</p></div>)}</div></div></section>}
+    <section id="series" className={`${styles.section} ${styles.alt}`}><div className={styles.inner}><SectionHeader label="ВСЯ СЕРИЯ" title={`${frames.length} кадров`}/><div className={styles.series}>{frames.map((image,i)=><Frame key={image.src} work={work} number={work.frames.indexOf(image)+1} delay={(i%4)*120}/>)}</div></div></section>
+    {work.slug==='long-sheepskin' && <Check />}
+    <nav className={styles.navigation} aria-label="Работы"><div className={styles.inner}><div className={styles.neighbours}>{[[previous,'ПРЕДЫДУЩАЯ РАБОТА'],[next,'СЛЕДУЮЩАЯ РАБОТА']].map(([item,label])=>{const w=item as Work, image=coverFor(w);return <Link key={label as string} href={`/works/${w.slug}`}><div className={`${styles.thumb} ${w.crop?styles.waist:''}`}>{image && <Photo image={image} alt="" sizes={w.crop?'154px':'96px'}/>}</div><div><Label>{label as string}</Label><span>{t(w.title)}</span></div></Link>})}</div><Link className={styles.back} href="/works">{t('Все работы')}</Link></div></nav>
+  </>;
+}
