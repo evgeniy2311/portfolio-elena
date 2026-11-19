@@ -42,3 +42,10 @@ test('подписи главной воронки берутся из данн�
   expect(funnelFrames).toHaveLength(5);
   expect(funnelFrames.map(({caption,alt,image}) => ({caption,alt,src:image.src}))).toEqual(work.funnel!.map(({caption,alt,frame}) => ({caption,alt,src:work.frames[frame-1].src})));
 });
+
+test('в серии лонгслива скрыт кадр с нижним бельём', () => {
+  const work = works.find(item => item.slug === 'longsleeve-colors')!;
+  expect(work.hiddenFrames).toContain(8);
+  expect(visibleFrames(work)).toHaveLength(9);
+  expect(visibleFrames(work).some(image => image.src.endsWith('/frame-08.webp'))).toBe(false);
+});
