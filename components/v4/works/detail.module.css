@@ -40,3 +40,12 @@
 
 /* На узкой настольной сетке запас под переносы задачи при загрузке шрифта. */
 @media (min-width:1024px) and (max-width:1279px) { .caseContent article > div:first-child > div:last-child p:not([class]) { min-height:8lh; } }
+
+/* Резервируем переносы, которые меняются между запасным и основным шрифтом. */
+@media (max-width:599px) {
+ .hero[data-work="burgundy-coat-city"] .summary { min-height:5.2em; }
+ .caseContent[data-work="burgundy-coat-city"] article > div:nth-child(2) > div:last-child > div > p:not([class]) { min-height:9.1em; }
+ .funnel > div > p:not([class]) { min-height:3.9em; }
+}
+
+.check h2 { max-width:18em; }
