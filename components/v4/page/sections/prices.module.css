@@ -15,7 +15,8 @@
 .about,.faq { display:grid; gap:32px; }
 .portrait { max-width:478px; }
 .portrait :global(picture.photo) { display:contents; }
-.portrait img[data-photo] { display:block; width:100%; height:auto; background-color:var(--bg-2); }
+.portrait img { display:block; width:100%; height:auto; }
+.portrait img[data-photo] { background-color:var(--bg-2); }
 .aboutText { font-size:22px; margin:24px 0 0; }
 .facts { display:grid; gap:24px; margin-top:48px; }
 .facts > div { border-top:1px solid var(--line); padding-top:16px; min-width:0; }
