@@ -27,3 +27,4 @@
 /* Строки каталога занимают своё место до загрузки основного шрифта. */
 .cards p { min-height:2.6em; }
 @media (max-width:599px) { .hero h1 { max-width:12ch; } }
+@media (min-width:600px) and (max-width:1023px) { .filters { max-width:700px; } }
