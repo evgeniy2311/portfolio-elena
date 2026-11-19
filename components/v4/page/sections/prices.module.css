@@ -32,6 +32,7 @@
 .faq details p { margin:0 0 24px; color:var(--ink-2); max-width:62ch; }
 .contact { min-height:72svh; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:24px; }
 .contact > div { max-width:56ch; }
+.contact > div > :global([data-v4-reveal]) > p { text-transform:none; }
 .contact > a { width:100%; }
 .contact > p { margin:0; font-size:14px; color:var(--ink-2); }
 .footer { display:flex; flex-wrap:wrap; gap:24px; border-top:1px solid var(--line); padding-top:24px; font-size:14px; }
