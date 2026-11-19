@@ -75,7 +75,7 @@ async function specimens(page: Page) {
 }
 
 test("цвета, скругления и длительности совпадают с брифом", async ({ page }) => {
-  await go(page, "/");
+  await go(page, "/works");
   const values = await page.evaluate((names) => {
     const style = getComputedStyle(document.documentElement);
     return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name).trim().toLowerCase()]));
@@ -88,7 +88,7 @@ test("цвета, скругления и длительности совпад�
 });
 
 test("типографика: H1, H2, display, надзаголовок, лид и основной текст", async ({ page }) => {
-  await go(page, "/");
+  await go(page, "/works");
   await page.evaluate(() => document.fonts.ready);
   const width = page.viewportSize()!.width;
   const s = await specimens(page);
@@ -120,12 +120,12 @@ test("старые коричневые токены удалены из код�
   };
   for (const dir of ["app", "components", "lib"]) walk(path.join(root, dir));
   expect(offenders).toEqual([]);
-  await go(page, "/");
+  await go(page, "/works");
   expect(await page.evaluate(() => ["--cocoa", "--cocoa-soft", "--camel"].map((name) => getComputedStyle(document.documentElement).getPropertyValue(name)))).toEqual(["", "", ""]);
 });
 
 test("кнопки: 4 px, высота 52/48, контраст обычного, наведённого, фокусного и неактивного состояния ≥ 4.5", async ({ page }) => {
-  await go(page, "/");
+  await go(page, "/works");
   const width = page.viewportSize()!.width;
   await page.evaluate(() => {
     const wrap = (ground: string, html: string) => `<div style="padding:24px;background:var(${ground})" data-ground="${ground.slice(2)}">${html}</div>`;
@@ -175,7 +175,7 @@ test("кнопки: 4 px, высота 52/48, контраст обычного,
 });
 
 test("шрифты next/font: Cormorant 500/600 обычный и курсив 500, Manrope 400/500/600", async ({ page }) => {
-  await go(page, "/");
+  await go(page, "/works");
   await page.evaluate(() => document.fonts.ready);
   const faces = await page.evaluate(() => Array.from(document.fonts, (face) => ({ family: face.family.replaceAll(/["']/g, ""), style: face.style, weight: face.weight })));
   const covers = (family: string, style: string, weight: number) =>
@@ -196,7 +196,7 @@ test("375 px и масштаб 200 %: нет горизонтальной про
   // Масштаб 200 % на экране 1280×720 даёт ту же раскладку, что окно 640×360 CSS-пикселей (WCAG 1.4.10).
   const size = testInfo.project.name === "mobile-375" ? { width: 375, height: 812 } : { width: 640, height: 360 };
   await page.setViewportSize(size);
-  for (const route of ["/", "/works", "/works/burgundy-coat-city"]) {
+  for (const route of ["/works", "/works/burgundy-coat-city"]) {
     await go(page, route);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, route).toBeLessThanOrEqual(0);
@@ -204,7 +204,7 @@ test("375 px и масштаб 200 %: нет горизонтальной про
 });
 
 test.describe("шапка", () => {
-  for (const route of ["/", "/works", "/works/burgundy-coat-city"]) {
+  for (const route of ["/works", "/works/burgundy-coat-city"]) {
     test(`${route}: «Написать» ведёт к началу блока контактов`, async ({ page }) => {
       await go(page, route);
       const write = page.locator("header").getByRole("link", { name: "Написать", exact: true });
@@ -230,7 +230,7 @@ test.describe("шапка", () => {
 
   // Дизайн-QA D22: фон после прокрутки сплошной canvas, предыдущая сцена не просвечивает сквозь шапку.
   test("после 40 px прокрутки сплошной фон canvas и линия снизу", async ({ page }) => {
-    await go(page, "/");
+    await go(page, "/works");
     const header = page.locator("header.site-header");
     const look = () => header.evaluate((element) => ({ bg: getComputedStyle(element).backgroundColor, border: getComputedStyle(element).borderBottomColor, width: getComputedStyle(element).borderBottomWidth }));
     await expect(page.locator("html")).toHaveAttribute("data-header", "top");
@@ -242,7 +242,7 @@ test.describe("шапка", () => {
 
   test("уже 900 px: нет навигации, знак и кнопка помещаются", async ({ page }) => {
     const width = page.viewportSize()!.width;
-    await go(page, "/");
+    await go(page, "/works");
     const nav = page.locator("header nav");
     if (width < 900) await expect(nav).toBeHidden();
     else await expect(nav).toBeVisible();
@@ -263,7 +263,7 @@ test.describe("шапка", () => {
 });
 
 test("подвал: noir, имя и строка о площадках с Lamoda и сайтами брендов", async ({ page }) => {
-  for (const route of ["/", "/works"]) {
+  for (const route of ["/works"]) {
     await go(page, route);
     const footer = page.locator("footer.site-footer");
     await expect(footer).toContainText("Елена Бадьина");

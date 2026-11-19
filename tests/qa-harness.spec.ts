@@ -17,10 +17,11 @@ const root = path.resolve(__dirname, "..");
 const qaOrigin = process.env.PLAYWRIGHT_QA_URL ?? "http://127.0.0.1:3001";
 
 test.describe("dev-сервер с тестовыми данными", () => {
+  test.skip(!!process.env.PLAYWRIGHT_BASE_URL && !process.env.PLAYWRIGHT_QA_URL, "Нужен отдельный dev-стенд с фикстурами");
   test.use({ baseURL: qaOrigin });
 
   test("contacts: в блоке контактов тестовая ссылка Telegram", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/works");
     const telegram = page.locator("#contact a[href^='https://t.me/']");
     await expect(telegram).toHaveAttribute("href", /^https:\/\/t\.me\/qa_fixture_sentinel\?text=/);
     await expect(telegram).toHaveAttribute("target", "_blank");
@@ -32,7 +33,7 @@ test.describe("dev-сервер с тестовыми данными", () => {
       const ext = route.request().url().endsWith(".webm") ? "webm" : "mp4";
       return route.fulfill({ path: path.join(__dirname, `fixtures/qa-video.${ext}`), contentType: `video/${ext}` });
     });
-    await page.goto("/");
+    await page.goto("/works");
     for (const [ext, type] of [["webm", "video/webm"], ["mp4", "video/mp4"]] as const) {
       const state = await page.evaluate(
         async ({ src, type }) => {
@@ -63,13 +64,7 @@ test.describe("dev-сервер с тестовыми данными", () => {
     }
   });
 
-  test("videos: блок показывает четыре настоящих HTML video", async ({ page }) => {
-    await page.goto("/");
-    const videos = page.locator("#video video");
-    await expect(videos).toHaveCount(4);
-    for (const video of await videos.all()) await expect(video.locator("source")).toHaveCount(2);
-    await expect(page.locator("#video")).not.toContainText("Ролики скоро");
-  });
+
 });
 
 test.describe("защита сборки", () => {

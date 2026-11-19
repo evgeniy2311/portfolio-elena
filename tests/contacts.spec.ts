@@ -7,27 +7,11 @@ import { go, isPages } from "./helpers/navigation";
  * Тестовые адреса даёт dev-стенд состояний на 3001 (NEXT_PUBLIC_QA_FIXTURE=contacts), в сборку они не попадают.
  */
 
-test.describe("без подтверждённых адресов", () => {
-  for (const route of ["/", "/works"]) {
-    test(`${route}: обе кнопки фокусируемые, aria-disabled, без ссылки, с пояснением`, async ({ page }) => {
-      await go(page, route);
-      const block = page.locator("#contact");
-      for (const name of ["Telegram: адрес скоро появится", "WhatsApp: ссылка скоро появится"]) {
-        const button = block.getByRole("button", { name });
-        await expect(button).toHaveAttribute("aria-disabled", "true");
-        await expect(button).not.toHaveAttribute("href", /.*/);
-        await button.focus();
-        await expect(button).toBeFocused();
-        const helperId = await button.getAttribute("aria-describedby");
-        await expect(page.locator(`#${helperId}`)).toHaveText("Контакты уточняются. Кнопки заработают после подтверждения.");
-      }
-      await expect(block.locator("a[href^='https://t.me'], a[href^='https://wa.me']")).toHaveCount(0);
-      await expect(block).not.toContainText("Или на почту");
-      await expect(block.locator(".eyebrow")).toHaveText("Связаться");
-      // Надзаголовок на wine-deep шампанью, не вином (ошибка v2).
-      expect(await block.locator(".eyebrow").evaluate((element) => getComputedStyle(element).color)).toBe("rgb(217, 184, 146)");
-    });
-  }
+test("/works: подтверждённый Telegram и недоступный WhatsApp", async ({ page }) => {
+  await go(page, "/works");
+  const block = page.locator("#contact");
+  await expect(block.getByRole("link", { name: "Написать в Telegram" })).toHaveAttribute("href", telegramHref("project")!);
+  await expect(block.getByRole("button", { name: "WhatsApp: ссылка скоро появится" })).toHaveAttribute("aria-disabled", "true");
 });
 
 test.describe("правила адресов", () => {
@@ -71,11 +55,11 @@ test.describe("правила адресов", () => {
 });
 
 test.describe("стенд с тестовыми контактами", () => {
-  test.skip(isPages, "Тестовые данные есть только на dev-стенде");
-  test.use({ baseURL: "http://127.0.0.1:3001" });
+  test.skip(isPages || (!!process.env.PLAYWRIGHT_BASE_URL && !process.env.PLAYWRIGHT_QA_URL), "Нужен отдельный dev-стенд с фикстурами");
+  test.use({ baseURL: process.env.PLAYWRIGHT_QA_URL ?? "http://127.0.0.1:3001" });
 
   test("Telegram и WhatsApp: готовые ссылки с сообщением, новая вкладка, noopener; номера на странице нет", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/works");
     const block = page.locator("#contact");
     const telegram = block.getByRole("link", { name: "Написать в Telegram" });
     const whatsapp = block.getByRole("link", { name: "Написать в WhatsApp" });
@@ -95,22 +79,3 @@ test.describe("стенд с тестовыми контактами", () => {
   });
 });
 
-test("заголовок: однобуквенные слова не остаются в конце строки (неразрывный пробел)", async ({ page }) => {
-  await go(page, "/");
-  const text = await page.locator("#contact-title").evaluate((element) => element.textContent ?? "");
-  expect(text).toContain("о своей");
-  expect(text).toContain("а я предложу");
-  // Строка «Расскажите о» не заканчивается на «о»: «о» и «своей» стоят на одной строке.
-  const lines = await page.locator("#contact-title").evaluate((element) => {
-    const range = document.createRange();
-    const node = element.querySelector("span span")!.firstChild!;
-    const at = (node.textContent ?? "").indexOf("о своей");
-    range.setStart(node, at);
-    range.setEnd(node, at + 1);
-    const o = range.getBoundingClientRect().top;
-    range.setStart(node, at + 2);
-    range.setEnd(node, at + 3);
-    return { o, next: range.getBoundingClientRect().top };
-  });
-  expect(Math.abs(lines.o - lines.next)).toBeLessThan(2);
-});

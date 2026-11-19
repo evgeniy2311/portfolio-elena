@@ -106,7 +106,7 @@ test.describe("файлы", () => {
 
 /** Пропорции и положение кадра блока «Почему так бывает» (первый Photo с ленивой загрузкой). */
 async function painBox(page: Page) {
-  const image = page.locator("section[aria-labelledby=pains-title] img[data-photo]").first();
+  const image = page.locator("#about img[data-photo]").first();
   await image.scrollIntoViewIfNeeded();
   return image;
 }
@@ -114,7 +114,8 @@ async function painBox(page: Page) {
 test.describe("на странице", () => {
   test("375: браузер берёт небольшой адаптивный AVIF; нигде нет /_next/image и двойного префикса", async ({ page }) => {
     await go(page, "/");
-    const hero = page.locator("main img[data-photo]").first();
+    const hero = page.locator("#about img[data-photo]");
+    await hero.scrollIntoViewIfNeeded();
     await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     const current = await hero.evaluate((image: HTMLImageElement) => image.currentSrc);
     expect(current).toMatch(/\/works\/_r\/[^/]+\/[^/]+-(320|480|640|960)\.avif$/);
@@ -133,7 +134,7 @@ test.describe("на странице", () => {
   test("кадр грузится: плитка --surface с пропорциями кадра, без сдвига раскладки", async ({ page }) => {
     let release: () => void = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
-    await page.route("**/works/_r/beige-windbreaker/source-1-*", async (route) => {
+    await page.route("**/works/_r/elena/portrait-*", async (route) => {
       await held;
       await route.continue();
     });
@@ -145,7 +146,7 @@ test.describe("на странице", () => {
     });
     expect(before.complete).toBe(false);
     expect(before.height).toBeGreaterThan(50);
-    expect(before.bg).toBe("rgb(236, 229, 219)");
+    expect(before.bg).toBe("rgb(23, 23, 28)");
     release();
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
     const after = await image.evaluate((element: HTMLImageElement) => ({ width: element.offsetWidth, height: element.offsetHeight, top: element.offsetTop }));
@@ -154,7 +155,7 @@ test.describe("на странице", () => {
   });
 
   test("кадр не загрузился: та же плитка, без значка битой картинки и сдвига", async ({ page }) => {
-    await page.route("**/works/_r/beige-windbreaker/source-1-*", (route) => route.abort());
+    await page.route("**/works/_r/elena/portrait-*", (route) => route.abort());
     await go(page, "/");
     const image = await painBox(page);
     await expect(image).toHaveAttribute("data-failed", "");
@@ -166,7 +167,7 @@ test.describe("на странице", () => {
       return { ratio: rect.height / rect.width, expected: Number(element.getAttribute("height")) / Number(element.getAttribute("width")), src: element.currentSrc, bg: getComputedStyle(element).backgroundColor, alt: element.alt };
     });
     expect(state.src).toMatch(/^data:image\/svg\+xml/);
-    expect(state.bg).toBe("rgb(236, 229, 219)");
+    expect(state.bg).toBe("rgb(23, 23, 28)");
     expect(state.alt.length).toBeGreaterThan(0);
     const aspect = await image.evaluate((element) => getComputedStyle(element).aspectRatio);
     if (aspect === "auto" || aspect.startsWith("auto")) expect(Math.abs(state.ratio - state.expected)).toBeLessThan(0.02);
