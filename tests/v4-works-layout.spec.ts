@@ -75,3 +75,8 @@ test('планшетная воронка главной сохраняет ге
 test('главный кадр узкого файла выровнен по правому краю',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1440');await page.setViewportSize({width:1440,height:900});await page.goto('/works/brown-coat-three-looks');const img=(await page.locator('[data-v4-hero] img:visible').first().boundingBox())!;const button=(await page.locator('header').getByRole('link',{name:'Написать'}).boundingBox())!;expect(Math.abs(img.x+img.width-button.x-button.width)).toBeLessThanOrEqual(1);
 });
+
+
+test('крупный файл не смещается при ограничении высоты экрана',async({page},info)=>{
+ test.skip(info.project.name!=='desktop-1440');await page.setViewportSize({width:1440,height:600});await page.goto('/works/burgundy-coat-interior');const img=(await page.locator('[data-v4-hero] img:visible').first().boundingBox())!;const cell=(await page.locator('[data-v4-hero] > div > div:last-child').boundingBox())!;expect(Math.abs(img.x-cell.x)).toBeLessThanOrEqual(1);
+});
