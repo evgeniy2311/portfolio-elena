@@ -1,5 +1,7 @@
-# Превью сайта для просмотра без установки: https://evgeniy2311.github.io/portfolio-elena/
-# Обновляется само после каждого push в main.
+# Превью сайта для просмотра без установки:
+#   прошлая версия (ветка main):              https://evgeniy2311.github.io/portfolio-elena/
+#   новая версия 4 (ветка task/wow-site-v4):  https://evgeniy2311.github.io/portfolio-elena/v2/
+# Обновляется само после каждого push в main; новую версию пересобрать: Actions → Run workflow (на main).
 name: Preview on GitHub Pages
 
 on:
@@ -25,13 +27,26 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Прошлая версия — в корне.
       # Та же обёртка, что и локально: убирает proxy.ts только на время export-сборки и возвращает его.
       # Обёртка сначала строит адаптивные AVIF/WebP (scripts/build-images.mjs, sharp из devDependencies).
       # QA-флаг NEXT_PUBLIC_QA_FIXTURE здесь не задаётся никогда; сборка с ним завершается ошибкой.
+      - run: npm ci
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /portfolio-elena
+      # Новая версия — в папке /v2/ того же сайта. Скачивается после первой сборки, чтобы её файлы не попали в проверку старой.
+      - uses: actions/checkout@v4
+        with:
+          ref: task/wow-site-v4
+          path: v2src
+      - run: npm ci
+        working-directory: v2src
+      - run: npm run build
+        working-directory: v2src
+        env:
+          NEXT_PUBLIC_BASE_PATH: /portfolio-elena/v2
+      - run: cp -R v2src/out out/v2
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
