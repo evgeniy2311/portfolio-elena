@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### 2026-12-11 - Превью: две версии рядом на GitHub Pages
+
+- Прошлая версия (ветка `main`) осталась по адресу https://evgeniy2311.github.io/portfolio-elena/ без изменений.
+- Новая версия 4 (ветка `task/wow-site-v4`) выложена отдельно: https://evgeniy2311.github.io/portfolio-elena/v2/
+- В `main` изменён только `.github/workflows/preview.yml` (коммит 568d8da): собирает обе версии в один сайт. Ветка `task/wow-site-v4` отправлена на GitHub, в `main` не слита.
+
 ### 2026-11-19 (день) - Версия 4: «Ночь» на главной, страницы работ в новом стиле
 
 #### Changed (для посетителя)
